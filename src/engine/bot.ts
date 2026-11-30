@@ -37,7 +37,7 @@ export function decide(g: Game, d: Decision, level: BotLevel, rnd: Rnd = Math.ra
       return { t: 'pile', pile: pile ?? null };
     }
     case 'cards':
-      return { t: 'cards', is: chooseCards(g, p, d, level) };
+      return { t: 'cards', is: chooseCards(g, p, d, level, plan) };
     case 'options':
       return { t: 'opts', is: Array.from({ length: Math.min(d.count, d.options.length) }, (_, i) => i) };
     case 'yesno':
@@ -113,6 +113,11 @@ function vpLead(g: Game, p: PlayerState): number {
 export interface Plan {
   /** Karty Królestwa do kupienia (w kolejności ważności) i docelowa liczba egzemplarzy. */
   want: [string, number][];
+  /**
+   * Silnik: wioski + karty dobierania (+ karta palenia na start), zakupy liczone na bieżąco.
+   * `cover` – jaką część talii ma dobierać tura, zanim bot zacznie kupować pieniądze (domyślnie 0,6).
+   */
+  engine?: { village: string; draw: string; trash?: string; cover?: number };
 }
 
 export function chooseBuy(
@@ -191,7 +196,11 @@ function planBuy(g: Game, p: PlayerState, coins: number, allowed: string[], plan
     if (can('dragongold') && citadels > 3) return 'dragongold';
     if (can('citadel') && citadels <= 6) return 'citadel';
   }
-  if (coins >= 5 && can('manor') && (citadels <= 4 || piles >= 2)) return 'manor';
+  if (coins >= 5 && can('manor') && (citadels <= (plan.engine ? 3 : 4) || piles >= 2)) return 'manor';
+  if (plan.engine) {
+    const id = engineBuy(g, p, coins, can, s, plan.engine);
+    if (id) return id;
+  }
   for (const [id, n] of plan.want) {
     if (!can(id) || (s.counts.get(id) ?? 0) >= n) continue;
     if (coins >= 6 && c(id).cost < 5 && can('gold')) continue;
@@ -201,6 +210,40 @@ function planBuy(g: Game, p: PlayerState, coins: number, allowed: string[], plan
   if (coins <= 4 && (citadels <= 2 || piles >= 2) && can('homestead')) return 'homestead';
   if (can('silver')) return 'silver';
   if ((citadels <= 2 || piles >= 2) && can('homestead')) return 'homestead';
+  return null;
+}
+
+/** Zakupy silnika: palenie na start, potem dobieranie i wioski w proporcji, z resztą pieniędzy – Złoto. */
+function engineBuy(
+  g: Game,
+  p: PlayerState,
+  coins: number,
+  can: (id: string) => boolean,
+  s: DeckStats,
+  e: NonNullable<Plan['engine']>,
+): string | null {
+  const n = (id: string) => s.counts.get(id) ?? 0;
+  const draws = n(e.draw);
+  const drawTerminal = isTerminal(c(e.draw));
+  if (e.trash && !n(e.trash) && p.turns <= 4 && can(e.trash) && (coins < 5 || c(e.trash).cost >= 5)) return e.trash;
+  if (endPileLeft(g) <= 4 || g.emptyPiles() >= 2) return null;
+  // ile kart dobierzemy w turze: grywalne karty dobierania (1 + po jednej akcji z każdej wioski)
+  const drawN = Math.max(2, c(e.draw).plus?.cards ?? 3);
+  const playable = drawTerminal ? Math.min(draws, 1 + s.villages) : draws;
+  const coverage = (5 + playable * (drawN - (drawTerminal ? 1 : 0))) / s.size;
+  const money = s.money + [...s.counts].reduce((m, [id, k]) => m + (c(id).plus?.coins ?? 0) * k, 0);
+  const piece = () => {
+    if (drawTerminal && draws >= 1 + s.villages && can(e.village)) return e.village;
+    return can(e.draw) ? e.draw : null;
+  };
+  if (coverage < (e.cover ?? 0.6) && (money >= 6 || coins < 6)) {
+    const id = piece();
+    if (id) return id;
+  }
+  if (money < 8) {
+    if (can('gold')) return 'gold';
+    if (coins < 5 && can('silver')) return 'silver';
+  }
   return null;
 }
 
@@ -241,7 +284,7 @@ function bestAction(
 // ---------- wybór kart ----------
 
 /** Jak bardzo chcemy pozbyć się karty (wyżej = bardziej). */
-function junk(g: Game, p: PlayerState, id: string, purpose: 'trash' | 'discard'): number {
+function junk(g: Game, p: PlayerState, id: string, purpose: 'trash' | 'discard', engine = false): number {
   const d = c(id);
   if (isType(d, 'curse')) return 100;
   if (isJunkVictory(id)) {
@@ -254,7 +297,9 @@ function junk(g: Game, p: PlayerState, id: string, purpose: 'trash' | 'discard')
   if (id === 'copper') {
     if (purpose === 'trash') {
       const s = stats(g, p);
-      return s.money - s.counts.get('copper')! >= 4 || p.turns <= 4 ? 40 : -50;
+      const rest = s.money - s.counts.get('copper')!;
+      // silnik pali Grosze śmielej: cienka talia dobiera się cała
+      return rest >= 4 || p.turns <= 4 || (engine && p.turns <= 8 && s.money > 6) ? (engine && p.turns > 10 ? -50 : 40) : -50;
     }
     return 30;
   }
@@ -269,10 +314,10 @@ function keepValue(id: string): number {
   return d.ai.value + (d.coins ?? 0);
 }
 
-function chooseCards(g: Game, p: PlayerState, d: Extract<Decision, { kind: 'cards' }>, _level: BotLevel): number[] {
+function chooseCards(g: Game, p: PlayerState, d: Extract<Decision, { kind: 'cards' }>, _level: BotLevel, plan?: Plan): number[] {
   const allowed = [...d.allowed];
   const byJunk = (purpose: 'trash' | 'discard') =>
-    allowed.map((i) => ({ i, j: junk(g, p, d.cards[i], purpose) })).sort((a, b) => b.j - a.j);
+    allowed.map((i) => ({ i, j: junk(g, p, d.cards[i], purpose, !!plan?.engine) })).sort((a, b) => b.j - a.j);
   const pick = (ordered: number[], wanted: number) => ordered.slice(0, Math.max(d.min, Math.min(d.max, wanted)));
 
   switch (d.purpose) {

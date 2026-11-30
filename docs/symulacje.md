@@ -1,0 +1,70 @@
+# Symulacje balansu kart
+
+Narzędzie: `scripts/balance.ts` (partie trudnych botów, bez UI). Uruchamianie przez `vite-node`:
+
+```bash
+B="node_modules/.bin/vite-node scripts/balance.ts --"
+$B bm keep 2000 0          # każda karta pakietu: „X + pieniądze” kontra same pieniądze (1–4 egzemplarze X)
+$B vs siren:1 forgemaster:1 1500   # pojedynek dwóch planów
+$B vs "E:inn/forgemaster/hedgewitch" "" 600   # plan silnika (wioska/dobieranie/palenie[/pokrycie]) kontra pieniądze
+$B pick keep 80 1          # jak często trudny bot wybiera kartę, gdy leży w Królestwie (dopisz --silnik, by liczył też silniki)
+$B planner keep 60 20      # trudny bot z planami silnika kontra bez nich
+```
+
+Plan: `""` = same pieniądze (Srebro/Złoto/punkty), `"a:1+b:2"` = karty z planu i liczba egzemplarzy,
+`"E:wioska/dobieranie/palenie/pokrycie"` = silnik (`Plan.engine` w `bot.ts`).
+
+## Trzy miary (używać razem)
+
+1. **X + pieniądze kontra same pieniądze** (`bm`). 50% = karta mniej więcej tyle warta co Srebro/Złoto za tę cenę.
+   Odniesienie z Twierdzy: Mistrz Kuźni (+3 karty, 4) ≈ 70%, Tkaczka Uroków ≈ 90%.
+2. **Pojedynki** (`vs`) – karty o podobnej roli i koszcie przeciw sobie, ataki przeciw kartom dobierania, obrona przeciw atakom.
+3. **Wybór przez trudnego bota** (`pick`) – 240 losowych Królestw (3 ziarna × 80). Karta wybierana w >50% Królestw
+   jest podejrzanie mocna; 0% przy kartach do kombinacji nic nie znaczy (patrz niżej).
+
+## Dobre praktyki
+
+- **Luz = 0 w teście `bm`.** Kartę X kupujemy tylko przy monetach równych jej kosztowi. Inaczej tania karta zastępuje Srebro
+  przy 3–5 monetach i wychodzi gorzej, niż jest (Runa Ochronna: 49% przy luzie 0, 35% przy kupowaniu zamiast Srebra).
+- **2000 gier na pomiar** (błąd ok. ±2 pkt proc.), gracze na zmianę zaczynają (robi to `match`). 600 gier wystarczy do
+  zgrubnego porównania (±4 pkt).
+- Czas: ok. 0,7 ms na partię; pełna tabela `bm` pakietu (25 kart × 4 × 2000) to ok. 2 min – puszczać w tle
+  i dzielić na części, a niezależne pomiary uruchamiać równolegle (`&` + `wait`).
+- **Boty nie umieją dobrze grać silnikiem** (wioski + dobieranie). Wioski, Róg Echa, Trubadur itp. wychodzą w symulacjach
+  martwe – to ograniczenie botów, nie dowód, że karta jest słaba. Oceniać je rozumowaniem i porównaniem z podobnymi kartami.
+- Ataki i obronę sprawdzać pojedynkami (np. „Runa + Kuźnia” kontra „Tkaczka”), nie samym testem `bm`
+  (w `bm` przeciwnik nie atakuje).
+- Kart punktowych zależnych od talii (Dziki Sad) symulacja nie oceni – policzyć ręcznie, ile PZ dają w typowej talii
+  w porównaniu z Dworem (3 PZ za 5).
+- Po zmianie karty powtórzyć jej wiersz `bm` i pojedynki z kartami, z którymi rywalizuje.
+- Skrypty tymczasowe trzymać w katalogu roboczym sesji (scratchpad), nie w `src/` – albo dopisać tryb do `scripts/balance.ts`.
+
+## Silnik w botach (eksperyment, 30.11)
+
+`Plan.engine` (`bot.ts`, `engineBuy`): na start karta palenia, potem dobieranie i wioski, aż tura dobiera część talii
+(`cover`, domyślnie 0,6), a pieniędzy w talii jest ≥ 8; w trybie silnika bot śmielej pali Grosze (do 8. tury).
+Wyniki kontra same pieniądze (600 gier): Karczma/Mistrz Kuźni/Zielarka 48%, Karczma/Sala Rady/Zielarka 49%,
+Trubadur/Sala Rady/Zielarka 47%, Karczma/Tkaczka/Zielarka 83%; „pieniądze + Mistrz Kuźni” – 72%.
+W 120 losowych Królestwach planista ani razu nie wybrał silnika, dlatego w grze `makePlan` ich nie sprawdza
+(`withEngines = false`). Możliwe przyczyny: słabość zakupów silnika albo karty (mocne pieniądze, brak tanich +zakupów).
+
+## Wyniki: Twierdza na Rozstajach (30.11, przed zmianami kart)
+
+`bm`, luz 0, 2000 gier (1/2/3/4 egzemplarze):
+
+| karta | % | | karta | % |
+|---|---|---|---|---|
+| Tkaczka Uroków | 87 90 90 90 | | Poborca Dziesięciny | 59 55 53 52 |
+| Syrena | 69 74 75 74 | | Skryptorium | 54 57 59 60 |
+| Mistrz Kuźni | 71 71 69 67 | | Wielki Bazar | 53 58 60 61 |
+| Sala Rady | 71 70 67 66 | | Rzezimieszek | 58 56 55 54 |
+| Wieża Mędrca | 68 71 70 70 | | Huta | 59 55 51 49 |
+| Herszt Bandytów | 63 67 66 65 | | Najemny Strażnik | 54 53 52 52 |
+| Mistrz Rzemiosła | 50 50 50 50 | | Pielgrzym | 53 54 53 53 |
+| Runa / Gnom / Zielarka | 45–49 | | Zwiadowca / Herold | 39–43 |
+| Druciarz | 43 27 17 9 | | Karczma / Latarnik / Trubadur | 17–33 |
+| Róg Echa | 15 7 4 4 | | | |
+
+Wybór przez trudnego bota: Tkaczka 96%, Syrena 57%, Mistrz Kuźni 52%, Sala Rady 32%, Wieża Mędrca 31%, reszta ≤14%.
+Pojedynki: Tkaczka×2 kontra Syrena 86%, kontra Sala Rady 90%, kontra Rzezimieszek 93%; Runy nie bronią przed Tkaczką
+(Kuźnia kontra Tkaczka 27%, z 1–2 Runami 27%).

@@ -8,7 +8,7 @@ import { Rng } from './rng';
 
 const isTerminal = (id: string) => isType(card(id), 'action') && !((card(id).plus?.actions ?? 0) > 0);
 
-function candidates(kingdom: string[]): Plan[] {
+function candidates(kingdom: string[], withEngines = true): Plan[] {
   const acts = kingdom.filter((id) => isType(card(id), 'action') || isType(card(id), 'treasure'));
   const out: Plan[] = [{ want: [] }];
   for (const id of acts) {
@@ -17,11 +17,27 @@ function candidates(kingdom: string[]): Plan[] {
     out.push({ want: [...pre, [id, 1]] });
     out.push({ want: [...pre, [id, isTerminal(id) ? 2 : 4]] });
   }
+  return withEngines ? [...out, ...engines(kingdom)] : out;
+}
+
+/** Plany silnika: każda wioska z każdą kartą dobierania (z najtańszą kartą palenia, jeśli jest). */
+function engines(kingdom: string[]): Plan[] {
+  const ok = (id: string) => potionCost(card(id)) === 0;
+  const villages = kingdom.filter((id) => ok(id) && (card(id).plus?.actions ?? 0) >= 2);
+  const draws = kingdom.filter((id) => ok(id) && isTerminal(id) && ((card(id).plus?.cards ?? 0) >= 2 || card(id).ai.role === 'draw'));
+  const trash = kingdom.filter((id) => ok(id) && card(id).ai.role === 'trash').sort((a, b) => card(a).cost - card(b).cost)[0];
+  const out: Plan[] = [];
+  for (const village of villages)
+    for (const draw of draws) {
+      out.push({ want: [], engine: trash ? { village, draw, trash } : { village, draw } });
+    }
   return out;
 }
 
 function combos(best: Plan[], kingdom: string[]): Plan[] {
   const out: Plan[] = [];
+  // silnik: inne proporcje dobierania i pieniędzy
+  for (const p of best) if (p.engine) for (const cover of [0.4, 0.9]) out.push({ want: [], engine: { ...p.engine, cover } });
   const singles = best
     .map((p) => p.want.filter(([id]) => id !== 'elixir'))
     .filter((w) => w.length === 1)
@@ -76,15 +92,28 @@ function evaluate(kingdom: string[], plan: Plan, games: number, rng: Rng, extras
   return score / games;
 }
 
+/** Plan z tekstu (symulacje): "" = pieniądze, "a:1+b:2" = karty, "E:wioska/dobieranie/palenie/pokrycie" = silnik (palenie i pokrycie opcjonalne). */
+export function parsePlan(s: string): Plan {
+  if (s.startsWith('E:')) {
+    const [village, draw, trash, cover] = s.slice(2).split('/');
+    return { want: [], engine: { village, draw, ...(trash ? { trash } : {}), ...(cover ? { cover: Number(cover) } : {}) } };
+  }
+  return { want: s ? s.split('+').map((x) => [x.split(':')[0], Number(x.split(':')[1] ?? 1)] as [string, number]) : [] };
+}
+
 const cache = new Map<string, Plan>();
 
-/** Najlepszy plan dla danego Królestwa. Deterministyczny dla tego samego ziarna. */
-export function makePlan(kingdom: string[], seed: number, extras?: string[]): Plan {
-  const key = `${seed}:${[...kingdom].sort().join(',')}:${(extras ?? []).join(',')}`;
+/**
+ * Najlepszy plan dla danego Królestwa. Deterministyczny dla tego samego ziarna.
+ * `withEngines` – sprawdzaj też plany silnika (eksperyment: na razie nie wygrywają z planami pieniężnymi,
+ * a wydłużają planowanie, więc w grze wyłączone; patrz docs/symulacje.md).
+ */
+export function makePlan(kingdom: string[], seed: number, extras?: string[], withEngines = false): Plan {
+  const key = `${seed}:${[...kingdom].sort().join(',')}:${(extras ?? []).join(',')}:${withEngines}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const rng = new Rng(seed ^ 0x51ed27);
-  const first = candidates(kingdom)
+  const first = candidates(kingdom, withEngines)
     .map((plan) => ({ plan, v: evaluate(kingdom, plan, 8, rng, extras) }))
     .sort((a, b) => b.v - a.v);
   const top = first.slice(0, 4).map((x) => x.plan);
