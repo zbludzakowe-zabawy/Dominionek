@@ -68,3 +68,18 @@ W 120 losowych Królestwach planista ani razu nie wybrał silnika, dlatego w grz
 Wybór przez trudnego bota: Tkaczka 96%, Syrena 57%, Mistrz Kuźni 52%, Sala Rady 32%, Wieża Mędrca 31%, reszta ≤14%.
 Pojedynki: Tkaczka×2 kontra Syrena 86%, kontra Sala Rady 90%, kontra Rzezimieszek 93%; Runy nie bronią przed Tkaczką
 (Kuźnia kontra Tkaczka 27%, z 1–2 Runami 27%).
+
+## Zmiany w Twierdzy (1.12) i wyniki po nich
+
+Zmiany: Tkaczka Uroków 5 → 6 monet, Syrena 4 → 5, Trubadur +1 → +2 monety, Przydrożna Karczma +1 zakup,
+Dziki Sad 1 PZ za 3 Akcje (było 4). Odrzucone warianty: Tkaczka z +1 kartą lub bez bonusu (Urok i tak daje 72–86%),
+Syrena „odrzuć do 4” albo +1 moneta (spada do poziomu Najemnego Strażnika), Karczma +2 karty (lepsza od Skryptorium),
+Mistrz Kuźni z +1 zakupem (wzmacnia głównie grę na pieniądze).
+
+- Tkaczka (6): 2 Tkaczki kontra same pieniądze 81% (było 94%), kontra „Kuźnia + pieniądze” 62% (było 88%).
+  W teście `bm` z luzem 0 karty za 6 wychodzą 50%, bo bot kupuje je tylko przy dokładnie 6 monetach zamiast Złota –
+  dla kart za 6 patrzeć na pojedynki.
+- Syrena (5): `bm` 66–71%, kontra Kuźnia 34% – na poziomie Herszta Bandytów.
+- Trubadur: `bm` 52–55%; silniki z Trubadurem kontra same pieniądze 49–63% (było 46–47%).
+- Wybór przez trudnego bota (240 Królestw): Tkaczka 71% (było 96%), Mistrz Kuźni 70%, Trubadur 47% (było 0%),
+  Sala Rady 40%, Wieża Mędrca 37%, Syrena 30% (było 57%); plan silnika wybrany w 4 z 240 Królestw.
