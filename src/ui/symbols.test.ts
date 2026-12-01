@@ -13,6 +13,7 @@ describe('symbole kart', () => {
     expect(cardSymbols('inn')).toEqual([
       { k: 'card', n: 1, plus: true },
       { k: 'act', n: 2, plus: true },
+      { k: 'buy', n: 1, plus: true },
     ]);
     expect(cardSymbols('hedgewitch').map((s) => s.k)).toEqual(['act', 'trash']);
     expect(cardSymbols('magnumopus')).toEqual([{ k: 'coin', n: 3 }, { k: 'more' }]);
