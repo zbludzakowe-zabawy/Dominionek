@@ -96,7 +96,7 @@ export const KEEP: CardDef[] = [
     text: t('', ''),
     types: ['action'],
     cost: 3,
-    plus: { cards: 1, actions: 2 },
+    plus: { cards: 1, actions: 2, buys: 1 },
     ai: { value: 5, role: 'village' },
   },
   {
@@ -253,42 +253,16 @@ export const KEEP: CardDef[] = [
     ai: { value: 6, role: 'draw' },
   },
   {
-    id: 'siren',
-    set: 'keep',
-    name: t('Siren', 'Syrena'),
-    text: t('Each other player discards down to 3 cards in hand.', 'Każdy inny gracz odrzuca karty, aż zostaną mu 3 na ręce.'),
-    types: ['action', 'attack'],
-    cost: 4,
-    plus: { coins: 2 },
-    *play(g, p) {
-      yield* g.attack(p, function* (v) {
-        const n = v.hand.length - 3;
-        if (n <= 0) return;
-        const is = yield* g.chooseFromHand(v, {
-          prompt: { k: 'prompt.discardN', p: { n } },
-          min: n,
-          max: n,
-          purpose: 'discard',
-          source: 'siren',
-        });
-        const out = g.takeFromHand(v, is);
-        g.discardCards(v, out);
-        g.revealFx(p, v, 'siren', out, out.map(() => 'discard' as const), v.id);
-      });
-    },
-    ai: { value: 6, role: 'attack' },
-  },
-  {
     id: 'orchard',
     set: 'keep',
     name: t('Wild Orchard', 'Dziki Sad'),
     text: t(
-      'Worth 1 VP for every 4 Action cards you have (round down).',
-      'Wart 1 PZ za każde 4 karty Akcji w twojej talii (zaokrąglając w dół).',
+      'Worth 1 VP for every 3 Action cards you have (round down).',
+      'Wart 1 PZ za każde 3 karty Akcji w twojej talii (zaokrąglając w dół).',
     ),
     types: ['victory'],
     cost: 4,
-    vpFn: (cards) => Math.floor(cards.filter((id) => isType(card(id), 'action')).length / 4),
+    vpFn: (cards) => Math.floor(cards.filter((id) => isType(card(id), 'action')).length / 3),
     ai: { value: 0, role: 'victory' },
   },
   {
@@ -298,8 +272,8 @@ export const KEEP: CardDef[] = [
     text: t('', ''),
     types: ['action'],
     cost: 4,
-    plus: { actions: 2, buys: 1, coins: 1 },
-    ai: { value: 4, role: 'village' },
+    plus: { actions: 2, buys: 1, coins: 2 },
+    ai: { value: 5, role: 'village' },
   },
   {
     id: 'horn',
@@ -352,6 +326,32 @@ export const KEEP: CardDef[] = [
 
   // ---------- koszt 5 ----------
   {
+    id: 'siren',
+    set: 'keep',
+    name: t('Siren', 'Syrena'),
+    text: t('Each other player discards down to 3 cards in hand.', 'Każdy inny gracz odrzuca karty, aż zostaną mu 3 na ręce.'),
+    types: ['action', 'attack'],
+    cost: 5,
+    plus: { coins: 2 },
+    *play(g, p) {
+      yield* g.attack(p, function* (v) {
+        const n = v.hand.length - 3;
+        if (n <= 0) return;
+        const is = yield* g.chooseFromHand(v, {
+          prompt: { k: 'prompt.discardN', p: { n } },
+          min: n,
+          max: n,
+          purpose: 'discard',
+          source: 'siren',
+        });
+        const out = g.takeFromHand(v, is);
+        g.discardCards(v, out);
+        g.revealFx(p, v, 'siren', out, out.map(() => 'discard' as const), v.id);
+      });
+    },
+    ai: { value: 6, role: 'attack' },
+  },
+  {
     id: 'scriptorium',
     set: 'keep',
     name: t('Scriptorium', 'Skryptorium'),
@@ -370,21 +370,6 @@ export const KEEP: CardDef[] = [
     cost: 5,
     plus: { cards: 1, actions: 1, buys: 1, coins: 1 },
     ai: { value: 6, role: 'cantrip' },
-  },
-  {
-    id: 'weaver',
-    set: 'keep',
-    name: t('Curse Weaver', 'Tkaczka Uroków'),
-    text: t('Each other player gains a Hex.', 'Każdy inny gracz zdobywa Urok.'),
-    types: ['action', 'attack'],
-    cost: 5,
-    plus: { cards: 2 },
-    *play(g, p) {
-      yield* g.attack(p, function* (v) {
-        if (g.gain(v, 'hex')) g.revealFx(p, v, 'weaver', ['hex'], ['gain']);
-      });
-    },
-    ai: { value: 8, role: 'attack' },
   },
   {
     id: 'banditchief',
@@ -501,6 +486,21 @@ export const KEEP: CardDef[] = [
   },
 
   // ---------- koszt 6 ----------
+  {
+    id: 'weaver',
+    set: 'keep',
+    name: t('Curse Weaver', 'Tkaczka Uroków'),
+    text: t('Each other player gains a Hex.', 'Każdy inny gracz zdobywa Urok.'),
+    types: ['action', 'attack'],
+    cost: 6,
+    plus: { cards: 2 },
+    *play(g, p) {
+      yield* g.attack(p, function* (v) {
+        if (g.gain(v, 'hex')) g.revealFx(p, v, 'weaver', ['hex'], ['gain']);
+      });
+    },
+    ai: { value: 8, role: 'attack' },
+  },
   {
     id: 'artisan',
     set: 'keep',

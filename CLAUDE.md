@@ -5,7 +5,7 @@ Karciana gra fantasy o budowaniu talii (deck-builder), PWA na telefon. Rozmowy z
 ## Najważniejsze ustalenia (nie łamać)
 
 - **To nie jest kopia Dominiona.** Zasady i mechaniki są w tym samym duchu, ale nazwy kart, teksty,
-  grafika i nazwa gry są własne. Nie używać oryginalnych nazw kart (także jako pierwszego członu nazwy)
+  grafika i nazwa gry są własne. Nie używać nazw kart identycznych z oryginałem (podobieństwo części nazwy jest w porządku)
   ani tekstów z oryginału czy z polskiego wydania. Pieniądze: Grosz (1), Srebro (2), Złoto (3)
   – EN: Penny, Silver, Gold. Punkty: Zagroda/Dwór/Cytadela (Homestead/Manor/Citadel), Urok (Hex, −1).
 - Język kart: EN z przełącznikiem PL (oba teksty w definicji karty).
@@ -174,6 +174,7 @@ npm install
 npm test          # vitest: symulacje gier botów, testy kart, PWA
 npm run build     # tsc + vite build → dist/ (z sw.js)
 node scripts/fake-firebase.mjs 9400   # udawana baza do testów gry online; build z VITE_ONLINE_DB=http://localhost:9400
+node_modules/.bin/vite-node scripts/balance.ts -- bm keep   # symulacje balansu kart (opis i dobre praktyki: docs/symulacje.md)
 ```
 
 Podgląd dla użytkownika (Artifact na claude.ai, ten sam link przy każdej publikacji:
