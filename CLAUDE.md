@@ -175,7 +175,14 @@ npm test          # vitest: symulacje gier botów, testy kart, PWA
 npm run build     # tsc + vite build → dist/ (z sw.js)
 node scripts/fake-firebase.mjs 9400   # udawana baza do testów gry online; build z VITE_ONLINE_DB=http://localhost:9400
 node_modules/.bin/vite-node scripts/balance.ts -- bm keep   # symulacje balansu kart (opis i dobre praktyki: docs/symulacje.md)
+node_modules/.bin/vite-node scripts/cards-pdf.ts -- <scratchpad>/crownforge-karty.pdf   # PDF z listą kart
 ```
+
+PDF z listą kart („zrób pdf z kartami”): **zawsze** `scripts/cards-pdf.ts`, chyba że użytkownik poprosi o inną wersję
+(układ zaakceptowany 2.12.2026). A4, każdy pakiet od nowej strony (symbol + nazwa PL, obok EN i liczba kart Królestwa),
+karty od najtańszej, wiersz: rysunek karty, nazwa PL / EN / typ, koszt (moneta, Eliksir), działanie po polsku
+(bonusy pogrubione); pod pakietem „Karty dodatkowe” (Smocze Złoto, Pałac, Eliksir), na końcu karty podstawowe;
+numery stron. Plik wysłać użytkownikowi (SendUserFile), nie commitować.
 
 Podgląd dla użytkownika (Artifact na claude.ai, ten sam link przy każdej publikacji:
 https://claude.ai/artifact/F3ksA6gomJxuCgJprtkHNx):
