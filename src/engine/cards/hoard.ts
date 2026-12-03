@@ -46,7 +46,7 @@ export const HOARD: CardDef[] = [
     ),
     types: ['action'],
     cost: 2,
-    plus: { actions: 1 },
+    plus: { actions: 2 },
     *play(g, p) {
       const [id] = g.takeTop(p, 1);
       if (!id) return;
