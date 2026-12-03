@@ -120,7 +120,7 @@ export const HOARD: CardDef[] = [
       'Przeciwnicy odrzucają Urok albo zdobywają Grosz i Urok.',
     ),
     types: ['action', 'attack'],
-    cost: 4,
+    cost: 5,
     plus: { coins: 2 },
     *play(g, p) {
       yield* g.attack(p, function* (v) {
