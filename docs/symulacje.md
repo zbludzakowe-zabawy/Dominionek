@@ -83,3 +83,24 @@ Mistrz Kuźni z +1 zakupem (wzmacnia głównie grę na pieniądze).
 - Trubadur: `bm` 52–55%; silniki z Trubadurem kontra same pieniądze 49–63% (było 46–47%).
 - Wybór przez trudnego bota (240 Królestw): Tkaczka 71% (było 96%), Mistrz Kuźni 70%, Trubadur 47% (było 0%),
   Sala Rady 40%, Wieża Mędrca 37%, Syrena 30% (było 57%); plan silnika wybrany w 4 z 240 Królestw.
+
+## Wyniki: Skarbiec Smoka (03.12, po przeglądzie kart ze szmaragdami)
+
+`bm`, luz 0, 2000 gier (1/2/3/4 egzemplarze); karty za 6–7 – `vs` kontra same pieniądze, 1500 gier:
+
+| karta | % | | karta | % |
+|---|---|---|---|---|
+| Smoczątko (5) | 84 88 87 87 | | Danina (4) | 66 66 64 62 |
+| Smocza Mama (5) | 77 86 87 87 | | Pradawna Moneta (5) | 57 61 63 64 |
+| Szlifierz (4) | 77 79 81 80 | | Rachmistrz (2) | 55 56 55 55 |
+| Skrytka (5) | 78 80 80 80 | | Szczur (2) / Klucz (5) | 46–49 |
+| Smocza Grota (4) | 74 78 78 78 | | Kantor (3) / Złota Łuska (3) | 22–37 |
+| Smokowij (6, vs ×1/×2) | 74 / 78 | | Mennica (5) | 36 27 22 22 |
+| Mapa Skarbu (4) | 62 67 70 70 | | Złotnik (6, vs ×1/×2) | 37 / 19 |
+| | | | Smocza Sakwa (7, vs ×2) / Prastary Smok (7, vs ×1) | 27 / 19 |
+
+Wybór przez trudnego bota (`pick hoard 80 1`): Smoczątko 82%, Smocza Mama 82%, Szlifierz 53%, Grota 45%, Smokowij 40%,
+Mapa 33%, Skrytka i Danina 18%, Mennica 3%, reszta 0%.
+Pojedynki (1500 gier): Smoczątko×2 kontra Szlifierz×2 60%, kontra Danina×2 77%, kontra Smokowij 80%;
+Smokowij kontra Smocza Mama + Skrytka 41%; Grota×2 kontra Rachmistrz×2 85%; Szlifierz×2 kontra Kantor 93%.
+Uwaga: Prastary Smok i Złotnik wychodzą słabo także przez boty (palą tylko śmieci, potem zdobywają tanie karty).
