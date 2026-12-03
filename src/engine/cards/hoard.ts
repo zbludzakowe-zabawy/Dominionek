@@ -153,7 +153,7 @@ export const HOARD: CardDef[] = [
     ),
     types: ['action'],
     cost: 4,
-    plus: { coins: 1, emeralds: 1 },
+    plus: { emeralds: 1 },
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
         prompt: { k: 'prompt.trashN', p: { n: 1 } },

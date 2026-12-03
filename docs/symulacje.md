@@ -113,3 +113,6 @@ Złota Łuska 49 50 49 49; Kantor 47 27 20 19 (bot pali same Grosze; więcej ni�
 Smocza Mama +1 moneta (było +2): vs ×1/×2/×3 61/65/62% (było 74/88), wybierana 16% (było 89%); kontra Skrytka×2 37%,
 Grota×2 32%, Szlifierz×2 23%, Smoczątko×2 29%. Po tej zmianie najczęściej wybierany jest Szlifierz (89%), dalej
 Smoczątko 64%, Smokowij 60%, Grota 57%, Mapa 54%.
+Szlifierz – warianty (03.12): tylko +1 szmaragd: vs ×1/×2/×3 69/65/60%, wybierany 21%, kontra Smoczątko 37%, Grota 32%,
+Smocza Mama 48%, Skrytka 34%; tylko +1 moneta: 56/46/34%, pojedynki 18–30%. Wybrany wariant: tylko +1 szmaragd.
+Czołówka wyboru po zmianie: Smokowij 74%, Smoczątko 70%, Grota 67%, Mapa 57%.

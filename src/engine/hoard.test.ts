@@ -38,7 +38,7 @@ describe('Skarbiec Smoka – szmaragdy i nowe efekty', () => {
     run(g.resolve(p, 'gemcutter'), [{ t: 'cards', is: [1] }]);
     expect(g.trash).toEqual(['gold']);
     expect(p.vpTokens).toBe(1 + 3);
-    expect(g.turn.coins).toBe(1);
+    expect(g.turn.coins).toBe(0);
   });
 
   it('Złotnik: za spalony Grosz +1 karta, za inny Skarb szmaragd', () => {
