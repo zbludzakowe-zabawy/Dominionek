@@ -335,11 +335,11 @@ export const MOTIFS: Record<string, Motif> = {
     m: e(18, 33, 11, 6.5) + e(18, 33, 7, 3.6) + 'M4 44h40',
     a: 'M18 22l-3 -4h6zM30 22L41 9M37 5l7 4l-3 5l-7 -4z',
   },
-  // Smokowij: łeb smoka-wodza w koronie, patrzy w lewo
+  // Smokowij: smok wijący się w esach, koniec ogona zakręca w pętelkę z grotem
   wyrmlord: {
-    m: 'M3 28L12 21Q21 17 30 18.5Q39 21 41 30L40 44M3 28L5 32L14 33Q22 34 26 39L27 44M6.5 32l1 2.2l1 -2.2M11 33l1 2.2l1 -2.2M30 19.5Q37 12 46 11Q41 17 37 22.5M41 31l4 1.6l-4 1.6M41 37l4 1.6l-4 1.6M2 44H46',
-    a: 'M18 18.5L17 10L21 13.5L24.5 7.5L28 13.5L31.5 10L30.5 19',
-    f: c(19.5, 24.5, 1.3) + c(6, 27, .8),
+    m: 'M16 16Q27 11 28 21Q29 30 19 32Q10 34 13 40Q17 45 29 42Q40 39 41 29Q42 22 39 17Q37 13 37.5 10Q38.5 5.5 43 6Q46.5 7 45.5 10.5Q44.5 13.5 41 12.5Q39 11.5 40 9.5M16 16L10 13L3 15L8 17L3 19L10 20L16 19M12 13l2 -6l2 6M2 44H46',
+    a: 'M40 9.5l.6 -3l2.2 2.4zM22 13.5l1.5 -3l1.5 3.3M28 25l3 -2l.5 3.5M21 34l-2 3l3.5 .5',
+    f: c(10.5, 16, 0.9),
   },
   elderdragon: {
     m:
