@@ -288,6 +288,7 @@ export class Game {
       if (c.plus.buys) t.buys += c.plus.buys;
       if (c.plus.coins) t.coins += c.plus.coins;
       if (c.plus.potions) t.potions += c.plus.potions;
+      if (c.plus.rubies) this.addVp(p, c.plus.rubies);
     }
     if (c.play) yield* c.play(this, p);
   }
@@ -346,7 +347,7 @@ export class Game {
     return out;
   }
 
-  /** Żetony Punktów Zwycięstwa. */
+  /** Rubiny – żetony Punktów Zwycięstwa (doliczane do wyniku). */
   addVp(p: PlayerState, n: number): void {
     p.vpTokens += n;
     this.logMsg(p.id, 'log.vpToken', { n });

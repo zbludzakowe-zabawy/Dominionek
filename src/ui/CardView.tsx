@@ -84,14 +84,25 @@ export function Coin({ n, small }: { n: number | string; small?: boolean }) {
 
 /** Eliksir – fioletowa buteleczka (druga waluta). Z liczbą, gdy podana. */
 /** W tekście karty `{P}` oznacza ikonkę Eliksiru. */
+/** Ikony w tekście karty: {P} = Eliksir, {R} = Rubin. */
 function withIcons(text: string): React.ReactNode {
-  if (!text.includes('{P}')) return text;
-  return text.split('{P}').map((part, i) => (
-    <span key={i}>
-      {i > 0 && <Flask inline />}
-      {part}
+  if (!/\{[PR]\}/.test(text)) return text;
+  return text.split(/(\{[PR]\})/).map((part, i) =>
+    part === '{P}' ? <Flask key={i} inline /> : part === '{R}' ? <Ruby key={i} inline /> : <span key={i}>{part}</span>,
+  );
+}
+
+/** Rubin (żeton PZ ze Skarbca Smoka): szlifowany kamień, czerwony kontur. */
+export function Ruby({ n, inline, title }: { n?: number; inline?: boolean; title?: string }) {
+  return (
+    <span className={'ruby' + (inline ? ' inline' : '')} title={title ?? 'Ruby'}>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M14 16h20l8 9l-18 19l-18 -19z" strokeWidth="4" />
+        <path d="M6 25h36M18 25l6 -9l6 9M18 25l6 19l6 -19" strokeWidth="3" />
+      </svg>
+      {n !== undefined && <b>{n}</b>}
     </span>
-  ));
+  );
 }
 
 export function Flask({ n, small, big, inline }: { n?: number; small?: boolean; big?: boolean; inline?: boolean }) {
@@ -147,6 +158,13 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
       <span className="plus-flask">
         +{plus.potions > 1 ? plus.potions : ''}
         <Flask />
+      </span>,
+    );
+  if (plus.rubies)
+    lines.push(
+      <span className="plus-ruby" title={tr(lang, 'vpTokens')}>
+        +{plus.rubies}
+        <Ruby />
       </span>,
     );
   const text = c.text[lang];
@@ -376,6 +394,7 @@ function SymItem({ s, lang }: { s: Sym; lang: Lang }) {
   // moneta: płaska złota moneta jak w grze, bez cyfry
   if (s.k === 'coin') icon = <span className="coin sym-coin" />;
   else if (s.k === 'potion') icon = <Flask small />;
+  else if (s.k === 'ruby') icon = <Ruby />;
   else if (s.k === 'act') icon = <span className="sym-a">A</span>;
   else icon = <SymIcon k={s.k} lang={lang} />;
   // liczba z plusem przed symbolem (moneta bez cyfry w środku – nie myli się z kosztem)

@@ -208,6 +208,16 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 .flask.inline svg { display: inline-block; }
 .plus-coin { display: inline-flex; align-items: center; gap: .15em; }
 .plus-coin .coin { font-size: inherit; width: .95em; height: .95em; }
+/* Rubin (żeton PZ, Skarbiec Smoka) – czerwony kontur szlifowanego kamienia */
+:root { --ruby: #e8384c; }
+.ruby { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--ruby); font-variant-numeric: tabular-nums; }
+.ruby svg { width: 1.05em; height: 1.05em; display: block; fill: none; stroke: var(--ruby); stroke-linejoin: round; stroke-linecap: round; }
+.ruby b { font-weight: 400; }
+.ruby.inline { display: inline; }
+.ruby.inline svg { display: inline-block; vertical-align: -.15em; }
+.plus-ruby { display: inline-flex; align-items: center; gap: 2px; }
+.plus-ruby .ruby svg { width: 1.1em; height: 1.1em; }
+.card .ruby { --ruby: #c8203a; }
 .plus-flask { display: inline-flex; align-items: center; gap: 1px; }
 .plus-flask .flask svg { width: 1em; height: 1.25em; stroke: var(--flask-line-paper); stroke-width: 1.6; }
 .tile .cost { position: absolute; left: 4px; bottom: 3px; }
@@ -312,6 +322,13 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 .opp-name { grid-area: name; }
 .opp-stats { grid-area: stats; }
 .vp-badge { grid-area: vp; }
+/* rubiny: obok ręki/talii; na wąskim ekranie w linijce imienia, nad PZ */
+.opp.rubies { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name name vp" "stats ruby vp"; }
+.opp-ruby { grid-area: ruby; margin-top: 2px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .opp.rubies { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name ruby" "stats vp"; }
+  .opp-ruby { margin-top: 0; justify-self: end; font-size: .75rem; }
+}
 @media (max-width: 560px) {
   .opp { grid-template-areas: "name name" "stats vp"; padding: 4px 6px; column-gap: 4px; }
   .opp-stats { gap: 5px; font-size: .75rem; }

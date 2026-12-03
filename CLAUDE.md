@@ -112,6 +112,10 @@ Dalej w planie (kolejność jak w README → Plan):
     tło w arlekinowe romby). Karty wielotypowe (bez Ataku) mają ramkę po skosie w dwóch kolorach
     (`typeClass`, `--tc2`) i tło obrazka podzielone po skosie na kolory obu typów (`DUAL_BG` w `art.ts`;
     np. Skarb–Zwycięstwo żółto-zielone; Akcja–Atak i Akcja–Reakcja liczą się jako jednotypowe).
+  - Rubiny (Skarbiec Smoka, 03.12) = żetony PZ (`PlayerState.vpTokens`, `Game.addVp`, wliczane w wynik): bonus
+    `plus.rubies`, w tekście karty `{R}` (ikona, jak `{P}` = Eliksir). Ikona `Ruby` w `CardView.tsx` (wariant B:
+    czerwony kontur szlifu jak na Szlifierzu, `--ruby`), symbol `ruby` w `symbols.ts`. Licznik w panelu gracza
+    (obok ręki/talii; na wąskim ekranie w linijce imienia) tylko, gdy w Królestwie jest karta z `givesRubies`.
   - Koszt z Eliksirem: komponent `Cost` (moneta + fioletowa buteleczka `Flask`); licznik Eliksirów
     na pasku fazy, gdy stos Eliksiru jest w grze.
 - `src/i18n.ts` – wszystkie teksty UI/podpowiedzi/dziennika EN+PL (`tr`, liczba mnoga PL).

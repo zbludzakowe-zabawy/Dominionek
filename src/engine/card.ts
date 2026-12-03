@@ -11,6 +11,13 @@ export interface Plus {
   buys?: number;
   coins?: number;
   potions?: number;
+  /** Rubiny (żetony PZ, Skarbiec Smoka). */
+  rubies?: number;
+}
+
+/** Czy karta daje Rubiny (bonus `plus.rubies` albo `{R}` w tekście) – wtedy UI pokazuje licznik. */
+export function givesRubies(c: CardDef): boolean {
+  return !!c.plus?.rubies || c.text.en.includes('{R}');
 }
 
 export interface CardDef {
