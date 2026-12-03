@@ -41,13 +41,14 @@ export interface SavedGame {
   hoardRev?: number;
 }
 
-export const CARDS_REV = 4;
+export const CARDS_REV = 5;
 /** Karty, które zmieniły działanie w danej wersji. */
 const CHANGED_IN: Record<number, string[]> = {
   1: ['clerk', 'gildedscale', 'ancientcoin', 'altar', 'map', 'hoardkey'],
   2: ['retort', 'homunculus', 'alembic', 'magnumopus'],
   3: ['homunculus'],
   4: ['weaver', 'siren', 'minstrel', 'inn', 'orchard'],
+  5: ['wyrmling', 'gemcutter', 'hoardkey', 'mint', 'goldsmith', 'elderdragon'],
 };
 
 const SETTINGS_KEY = 'crownforge-settings';

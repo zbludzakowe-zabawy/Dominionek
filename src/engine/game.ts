@@ -248,6 +248,8 @@ export class Game {
         t.boughtSomething = true;
         this.logMsg(p.id, 'log.buy', { card: '@' + a.pile });
         this.gain(p, a.pile, 'discard', true);
+        for (const id of [...p.play]) card(id).onBuyWhileInPlay?.(this, p, a.pile);
+        card(a.pile).onBuy?.(this, p);
       }
     }
 

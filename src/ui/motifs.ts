@@ -285,6 +285,12 @@ export const MOTIFS: Record<string, Motif> = {
     m: 'M9 28h30v15h-30zM9 28q15 -12 30 0M9 34h30M4 44h40',
     a: 'M22 31h4v5h-4z' + c(16, 8, 2.6) + c(24, 4, 2.6) + c(32, 10, 2.6) + c(20, 15, 2.6),
   },
+  // Smocza Grota: skalne wejście z naciekami, w środku lśniący szmaragd i monety
+  grotto: {
+    m: 'M2 44H46M4 44Q5 22 17 13Q27 6 37 13Q46 21 44 44M12 44Q11 27 24 24Q37 27 36 44M17 29l1.2 4.5l1.2 -4.5M27 26.5l1 5.5l1 -5.5M31 29l.8 3.5l.8 -3.5',
+    a: 'M20 35h8l3 3l-7 5.5l-7 -5.5zM17 38h14M22 35l-1 3l3 5.5l3 -5.5l-1 -3' + spark(33, 32, 1.8),
+    f: c(14.5, 42.6, 1.3) + c(33.5, 42.6, 1.3),
+  },
   ancientcoin: {
     m: c(24, 25, 15) + 'M24 8v2M24 40v2M7 25h2M39 25h2M12 13l1.4 1.4M36 13l-1.4 1.4M12 37l1.4 -1.4M36 37l-1.4 -1.4',
     a: 'M16 31Q16 21 25 20L30 15L30 20Q34 21 34 25L29 26Q27 32 16 31Z',
@@ -328,6 +334,12 @@ export const MOTIFS: Record<string, Motif> = {
   goldsmith: {
     m: e(18, 33, 11, 6.5) + e(18, 33, 7, 3.6) + 'M4 44h40',
     a: 'M18 22l-3 -4h6zM30 22L41 9M37 5l7 4l-3 5l-7 -4z',
+  },
+  // Smokowij: łeb smoka-wodza w koronie, patrzy w lewo
+  wyrmlord: {
+    m: 'M3 28L12 21Q21 17 30 18.5Q39 21 41 30L40 44M3 28L5 32L14 33Q22 34 26 39L27 44M6.5 32l1 2.2l1 -2.2M11 33l1 2.2l1 -2.2M30 19.5Q37 12 46 11Q41 17 37 22.5M41 31l4 1.6l-4 1.6M41 37l4 1.6l-4 1.6M2 44H46',
+    a: 'M18 18.5L17 10L21 13.5L24.5 7.5L28 13.5L31.5 10L30.5 19',
+    f: c(19.5, 24.5, 1.3) + c(6, 27, .8),
   },
   elderdragon: {
     m:

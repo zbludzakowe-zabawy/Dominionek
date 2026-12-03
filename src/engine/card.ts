@@ -44,6 +44,10 @@ export interface CardDef {
   play?: (g: Game, p: PlayerState) => Step;
   /** Na koniec tury, zanim karty z gry trafią na stos odrzuconych (raz na każdy egzemplarz w grze). */
   onCleanup?: (g: Game, p: PlayerState) => Step;
+  /** Gdy gracz kupuje tę kartę (po zdobyciu jej). */
+  onBuy?: (g: Game, p: PlayerState) => void;
+  /** Gdy karta jest w grze, a gracz kupuje kartę (raz na każdy egzemplarz w grze). */
+  onBuyWhileInPlay?: (g: Game, p: PlayerState, bought: string) => void;
   /** Reakcja chroniąca przed atakami, gdy karta jest na ręce. */
   blocksAttacks?: boolean;
   /** Reakcja z wyborem: gdy inny gracz zagrywa Atak, a karta jest na ręce. Zwraca true = atak cię nie dotyczy. */

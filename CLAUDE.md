@@ -20,7 +20,7 @@ Karciana gra fantasy o budowaniu talii (deck-builder), PWA na telefon. Rozmowy z
 | id | EN | PL | stan |
 |---|---|---|---|
 | `keep` | The Crossroads Keep | Twierdza na Rozstajach | gotowy, 25 kart |
-| `hoard` | Dragon's Hoard | Skarbiec Smoka | gotowy, 17 kart (po przeglądzie z 22.11) + Smocze Złoto (9→5 monet) i Pałac (11→10 PZ) |
+| `hoard` | Dragon's Hoard | Skarbiec Smoka | 19 kart (przegląd 03.12: szmaragdy, Smocza Grota, Smokowij) + Smocze Złoto (9→5 monet) i Pałac (11→10 PZ) |
 | `tower` | Alchemist's Tower | Wieża Alchemika | gotowy, 14 kart (po przeglądzie z 22.11) + Eliksir (skarb za 4, daje 1 Eliksir) |
 | `court` | Court Whispers | Szepty Dworu | nowy (23.11), 16 kart: karty wielotypowe (Akcja–Zwycięstwo, Skarb–Reakcja, Skarb–Zwycięstwo), „wybierz jedno/dwa” |
 
@@ -56,7 +56,8 @@ Dalej w planie (kolejność jak w README → Plan):
     botom), `pile`, `options` (`count` > 1 = „wybierz dwa”, UI z zaznaczaniem i Zatwierdź), `yesno`. Decyzja może mieć `hint` (podpowiedź karty dla botów).
   - Karty: `cards/basic.ts`, `cards/keep.ts`, `cards/hoard.ts`, `cards/tower.ts`, `cards/court.ts`, rejestr w `cards/index.ts` (`SETS`
     – flaga `available`). Karta = `CardDef` (`card.ts`): `plus` (standardowe bonusy, rysowane przez UI),
-    `play` (generator efektu), `onCleanup` (na koniec tury, np. Warzelnik), `coins`, `vp`/`vpFn`, `blocksAttacks`
+    `play` (generator efektu), `onCleanup` (na koniec tury, np. Warzelnik), `onBuy` (przy kupnie tej karty, Mennica),
+    `onBuyWhileInPlay` (kupno czegokolwiek, gdy karta jest w grze, Smokowij), `coins`, `vp`/`vpFn`, `blocksAttacks`
     (Runa – chroni zawsze), `onAttack` (reakcja z wyborem, np. Homunkulus: pokaż i odrzuć 1 kartę),
     `symbol`, `ai` (value/role).
     Pomocnicze metody `Game`: `draw`, `takeTop`, `gain(p,id,'discard'|'hand'|'deck')`, `trashCards`,
@@ -98,8 +99,8 @@ Dalej w planie (kolejność jak w README → Plan):
     odrzucona / wraca na talię / spalona / zdobyta / zdobyta na talię). Zasada (ustalona z użytkownikiem): okienko widzą
     wszyscy gracze (też niezaatakowani) poza tym, kto sam wybierał (`revealFx(..., chose)`); wyłącza je tylko „Animacje”.
     Rzezimieszek, Tkaczka Uroków, Smocza Danina: wszyscy (zdobyty Urok/Grosz ofiary nie ma osobnego „Zdobywasz”);
-    Herszt Bandytów, Syrena, Najemny Strażnik, Prastary Smok, Hrabianka, Skandal, Trujące Opary: wszyscy poza ofiarą
-    (Opary bez Skarbu na ręce – wszyscy); Plotka: wszyscy poza grającym; Smoczątko: nikt (karta zakryta).
+    Herszt Bandytów, Syrena, Najemny Strażnik, Smokowij, Hrabianka, Skandal, Trujące Opary: wszyscy poza ofiarą
+    (Opary bez Skarbu na ręce – wszyscy); Plotka: wszyscy poza grającym; Smoczątko: wszyscy, a gdy ofiara wybierała (miała Urok) – poza nią.
     Przy przewijaniu tur botów („»”) tylko okienka ataków na mnie. Kilka wierszy: karty mniejsze (`--rows`), poziomo wiersze obok siebie. Nowy atak → też `revealFx`.
   - `CardView.tsx` – `CardFace`, `PileTile`, `PlayedCard`, `usePress` (stuknięcie / dwuklik /
     przytrzymanie), `ConfirmButton` (zamiast `window.confirm`, który w podglądzie jest blokowany).

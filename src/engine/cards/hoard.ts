@@ -116,38 +116,46 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t('Wyrmling', 'Smoczątko'),
     text: t(
-      'Each other player with 5 or more cards in hand puts a card from their hand onto their deck.',
-      'Każdy inny gracz mający na ręce 5 lub więcej kart kładzie 1 kartę z ręki na wierzch swojej talii.',
+      'Each other player discards a Hex or gains a Penny and a Hex.',
+      'Każdy inny gracz odrzuca Urok albo zdobywa Grosz i Urok.',
     ),
     types: ['action', 'attack'],
     cost: 4,
     plus: { coins: 2 },
     *play(g, p) {
       yield* g.attack(p, function* (v) {
-        if (v.hand.length < 5) return;
-        const is = yield* g.chooseFromHand(v, {
-          prompt: { k: 'prompt.topdeck' },
-          min: 1,
-          max: 1,
-          purpose: 'discard',
-          source: 'wyrmling',
-        });
-        v.deck.unshift(...g.takeFromHand(v, is));
-        g.logMsg(v.id, 'log.topdeckHidden');
+        // z Urokiem na ręce ofiara wybiera (bot: odrzuca Urok)
+        const chose = v.hand.includes('hex');
+        if (chose) {
+          const discard = yield* g.yesNo(v, { k: 'prompt.wyrmling' }, 'wyrmling', true, {
+            card: 'hex',
+            yes: { k: 'yn.discardHex' },
+            no: { k: 'yn.pennyHex' },
+          });
+          if (discard) {
+            const out = g.takeFromHand(v, [v.hand.indexOf('hex')]);
+            g.discardCards(v, out);
+            g.revealFx(p, v, 'wyrmling', out, ['discard'], v.id);
+            return;
+          }
+        }
+        const got = ['copper', 'hex'].filter((id) => g.gain(v, id));
+        g.revealFx(p, v, 'wyrmling', got, got.map(() => 'gain' as const), chose ? v.id : undefined);
       });
     },
-    ai: { value: 5, role: 'attack' },
+    ai: { value: 6, role: 'attack' },
   },
   {
     id: 'gemcutter',
     set: 'hoard',
     name: t('Gem Cutter', 'Szlifierz'),
     text: t(
-      'Trash a card from your hand. Gain a card costing up to 2 coins more than it.',
-      'Spal kartę z ręki. Zdobądź kartę kosztującą do 2 monet więcej.',
+      'Trash a card from your hand. +1 {E} for every 2 coins it costs (round down).',
+      'Spal kartę z ręki. Zdobądź tyle {E}, ile wynosi jej koszt podzielony na 2 (w dół).',
     ),
     types: ['action'],
     cost: 4,
+    plus: { coins: 1, emeralds: 1 },
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
         prompt: { k: 'prompt.trashN', p: { n: 1 } },
@@ -159,15 +167,10 @@ export const HOARD: CardDef[] = [
       if (!is.length) return;
       const [id] = g.takeFromHand(p, is);
       g.trashCards(p, [id]);
-      const pile = yield* g.choosePile(p, {
-        prompt: { k: 'prompt.gainUpTo', p: { n: card(id).cost + 2 } },
-        maxCost: card(id).cost + 2,
-        maxPotion: potionCost(card(id)),
-        source: 'gemcutter',
-      });
-      if (pile) g.gain(p, pile);
+      const n = Math.floor(card(id).cost / 2);
+      if (n) g.addVp(p, n);
     },
-    ai: { value: 4, role: 'gain' },
+    ai: { value: 5, role: 'trash' },
   },
   {
     id: 'tribute',
@@ -186,6 +189,17 @@ export const HOARD: CardDef[] = [
       });
     },
     ai: { value: 4, role: 'attack' },
+  },
+
+  {
+    id: 'grotto',
+    set: 'hoard',
+    name: t("Dragon's Grotto", 'Smocza Grota'),
+    text: t('', ''),
+    types: ['action'],
+    cost: 4,
+    plus: { coins: 2, emeralds: 1 },
+    ai: { value: 5, role: 'money' },
   },
 
   // ---------- koszt 5 ----------
@@ -230,12 +244,11 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t('Royal Mint', 'Mennica'),
     text: t(
-      'You may reveal a Treasure from your hand. Gain a copy of it.',
-      'Możesz pokazać Skarb z ręki. Zdobądź taki sam.',
+      'You may reveal a Treasure from your hand. Gain a copy of it.\n\nWhen you buy this, trash all Treasures you have in play.',
+      'Możesz pokazać Skarb z ręki. Zdobądź taki sam.\n\nGdy kupujesz tę kartę, spal wszystkie swoje zagrane Skarby.',
     ),
     types: ['action'],
     cost: 5,
-    plus: { buys: 1 },
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
         prompt: { k: 'prompt.copyTreasure' },
@@ -246,6 +259,12 @@ export const HOARD: CardDef[] = [
         source: 'mint',
       });
       if (is.length) g.gain(p, p.hand[is[0]]);
+    },
+    onBuy(g, p) {
+      const out = p.play.filter(isTreasure);
+      if (!out.length) return;
+      p.play = p.play.filter((id) => !isTreasure(id));
+      g.trashCards(p, out);
     },
     ai: { value: 4, role: 'gain' },
   },
@@ -324,8 +343,9 @@ export const HOARD: CardDef[] = [
       'Worth 1 coin for each differently named Treasure you have in play (counting this).',
       'Wart 1 monetę za każdy inny rodzaj Skarbu, który masz w grze (licząc ten).',
     ),
-    types: ['treasure'],
+    types: ['treasure', 'victory'],
     cost: 5,
+    vp: 1,
     *play(g, p) {
       g.turn.coins += new Set(p.play.filter(isTreasure)).size;
     },
@@ -351,8 +371,8 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t('Goldsmith', 'Złotnik'),
     text: t(
-      'Gain a Gold. You may trash a Treasure from your hand.',
-      'Zdobądź Złoto. Możesz spalić Skarb z ręki.',
+      "Gain a Gold. You may trash a Treasure from your hand. If it isn't a Penny, +1 {E}.",
+      'Zdobądź Złoto. Możesz spalić Skarb z ręki. Jeśli to nie Grosz, +1 {E}.',
     ),
     types: ['action'],
     cost: 6,
@@ -366,34 +386,77 @@ export const HOARD: CardDef[] = [
         purpose: 'trash',
         source: 'goldsmith',
       });
-      g.trashCards(p, g.takeFromHand(p, is));
+      const out = g.takeFromHand(p, is);
+      g.trashCards(p, out);
+      if (out.length && out[0] !== 'copper') g.addVp(p, 1);
     },
     ai: { value: 6, role: 'gain' },
   },
   {
-    id: 'elderdragon',
+    id: 'wyrmlord',
     set: 'hoard',
-    name: t('Elder Dragon', 'Prastary Smok'),
-    text: t('Each other player discards down to 4 cards in hand.', 'Każdy inny gracz odrzuca karty, aż zostaną mu 4 na ręce.'),
+    name: t('Wyrmlord', 'Smokowij'),
+    text: t(
+      'Each other player discards down to 3 cards in hand.\n\nWhile this is in play, when you buy a card, +1 {E}.',
+      'Każdy inny gracz odrzuca karty, aż zostaną mu 3 na ręce.\n\nDopóki ta karta jest w grze, za każdą kupioną kartę +1 {E}.',
+    ),
     types: ['action', 'attack'],
-    cost: 7,
-    plus: { cards: 2, coins: 2 },
+    cost: 6,
+    plus: { coins: 2, buys: 1 },
     *play(g, p) {
       yield* g.attack(p, function* (v) {
-        const n = v.hand.length - 4;
+        const n = v.hand.length - 3;
         if (n <= 0) return;
         const is = yield* g.chooseFromHand(v, {
           prompt: { k: 'prompt.discardN', p: { n } },
           min: n,
           max: n,
           purpose: 'discard',
-          source: 'elderdragon',
+          source: 'wyrmlord',
         });
         const out = g.takeFromHand(v, is);
         g.discardCards(v, out);
-        g.revealFx(p, v, 'elderdragon', out, out.map(() => 'discard' as const), v.id);
+        g.revealFx(p, v, 'wyrmlord', out, out.map(() => 'discard' as const), v.id);
       });
     },
+    onBuyWhileInPlay(g, p) {
+      g.addVp(p, 1);
+    },
     ai: { value: 8, role: 'attack' },
+  },
+  {
+    id: 'elderdragon',
+    set: 'hoard',
+    name: t('Elder Dragon', 'Prastary Smok'),
+    text: t(
+      'Trash any number of cards from your hand. Gain a card costing exactly as much as the trashed cards cost in total.',
+      'Spal dowolną liczbę kart z ręki. Zdobądź kartę kosztującą dokładnie tyle, ile kosztowały razem spalone karty.',
+    ),
+    types: ['action'],
+    cost: 7,
+    *play(g, p) {
+      const is = yield* g.chooseFromHand(p, {
+        prompt: { k: 'prompt.trashAny' },
+        min: 0,
+        max: p.hand.length,
+        purpose: 'trash',
+        source: 'elderdragon',
+      });
+      // bez spalonych kart nic się nie zdobywa
+      if (!is.length) return;
+      const out = g.takeFromHand(p, is);
+      g.trashCards(p, out);
+      const sum = out.reduce((s, id) => s + card(id).cost, 0);
+      const pot = out.reduce((s, id) => s + potionCost(card(id)), 0);
+      const pile = yield* g.choosePile(p, {
+        prompt: { k: 'prompt.gainExactly', p: { n: sum } },
+        maxCost: sum,
+        maxPotion: pot,
+        filter: (id) => card(id).cost === sum && potionCost(card(id)) === pot,
+        source: 'elderdragon',
+      });
+      if (pile) g.gain(p, pile);
+    },
+    ai: { value: 6, role: 'trash' },
   },
 ];
