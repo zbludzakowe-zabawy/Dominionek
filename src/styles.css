@@ -215,8 +215,9 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 .emerald b { font-weight: 400; color: #d6e8c2; }
 .emerald.inline { display: inline; }
 .emerald.inline svg { display: inline-block; vertical-align: -.15em; }
-.plus-emerald { display: inline-flex; align-items: center; gap: 2px; }
-.plus-emerald .emerald svg { width: 1.1em; height: 1.1em; }
+/* ten sam rozmiar co moneta w „+N moneta” */
+.plus-emerald { display: inline-flex; align-items: center; gap: .15em; }
+.plus-emerald .emerald svg { width: .95em; height: .95em; }
 .card .emerald b { color: inherit; }
 .plus-flask { display: inline-flex; align-items: center; gap: 1px; }
 .plus-flask .flask svg { width: 1em; height: 1.25em; stroke: var(--flask-line-paper); stroke-width: 1.6; }

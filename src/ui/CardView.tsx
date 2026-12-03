@@ -160,13 +160,17 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
         <Flask />
       </span>,
     );
-  if (plus.emeralds)
-    lines.push(
+  // Szmaragdy: w skarbie (duża moneta) pod wartością karty, w innych kartach z resztą bonusów
+  const big = c.coins !== undefined || !!c.potions;
+  const emeralds = plus.emeralds ? (
+    <div className="c-plus">
       <span className="plus-emerald" title={tr(lang, 'vpTokens')}>
         +{plus.emeralds}
         <Emerald />
-      </span>,
-    );
+      </span>
+    </div>
+  ) : null;
+  if (emeralds && !big) lines.push(emeralds.props.children);
   const text = c.text[lang];
   return (
     <div className={`card ${typeClass(c)} ${className}`} {...press} role="button" aria-label={c.name[lang]}>
@@ -196,6 +200,7 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
             )}
           </div>
         )}
+        {big && emeralds}
         {c.vp !== undefined && c.coins === undefined && !c.potions && (
           <div className={'c-big vp' + (c.vp < 0 ? ' neg' : '')}>{c.vp > 0 ? c.vp : c.vp}<small>{tr(lang, 'vp')}</small></div>
         )}

@@ -116,6 +116,7 @@ Dalej w planie (kolejność jak w README → Plan):
     `plus.emeralds`, w tekście karty `{E}` (ikona, jak `{P}` = Eliksir). Ikona `Emerald` w `CardView.tsx` (wariant B:
     kontur szlifu jak na Szlifierzu w kolorze ramki PZ `--t-victory`, `--emerald`), symbol `emerald` w `symbols.ts`. Licznik w panelu gracza
     (obok ręki/talii; na wąskim ekranie w linijce imienia) tylko, gdy w Królestwie jest karta z `givesEmeralds`.
+    Na karcie „+N szmaragd” tego samego rozmiaru co „+N moneta”; w skarbie (duża moneta) bonus szmaragdów pod wartością karty.
   - Koszt z Eliksirem: komponent `Cost` (moneta + fioletowa buteleczka `Flask`); licznik Eliksirów
     na pasku fazy, gdy stos Eliksiru jest w grze.
 - `src/i18n.ts` – wszystkie teksty UI/podpowiedzi/dziennika EN+PL (`tr`, liczba mnoga PL).
