@@ -84,18 +84,18 @@ export function Coin({ n, small }: { n: number | string; small?: boolean }) {
 
 /** Eliksir – fioletowa buteleczka (druga waluta). Z liczbą, gdy podana. */
 /** W tekście karty `{P}` oznacza ikonkę Eliksiru. */
-/** Ikony w tekście karty: {P} = Eliksir, {R} = Rubin. */
+/** Ikony w tekście karty: {P} = Eliksir, {E} = Szmaragd. */
 function withIcons(text: string): React.ReactNode {
-  if (!/\{[PR]\}/.test(text)) return text;
-  return text.split(/(\{[PR]\})/).map((part, i) =>
-    part === '{P}' ? <Flask key={i} inline /> : part === '{R}' ? <Ruby key={i} inline /> : <span key={i}>{part}</span>,
+  if (!/\{[PE]\}/.test(text)) return text;
+  return text.split(/(\{[PE]\})/).map((part, i) =>
+    part === '{P}' ? <Flask key={i} inline /> : part === '{E}' ? <Emerald key={i} inline /> : <span key={i}>{part}</span>,
   );
 }
 
-/** Rubin (żeton PZ ze Skarbca Smoka): szlifowany kamień, czerwony kontur. */
-export function Ruby({ n, inline, title }: { n?: number; inline?: boolean; title?: string }) {
+/** Szmaragd (żeton PZ ze Skarbca Smoka): szlifowany kamień, kontur w kolorze ramki PZ. */
+export function Emerald({ n, inline, title }: { n?: number; inline?: boolean; title?: string }) {
   return (
-    <span className={'ruby' + (inline ? ' inline' : '')} title={title ?? 'Ruby'}>
+    <span className={'emerald' + (inline ? ' inline' : '')} title={title ?? 'Emerald'}>
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <path d="M14 16h20l8 9l-18 19l-18 -19z" strokeWidth="4" />
         <path d="M6 25h36M18 25l6 -9l6 9M18 25l6 19l6 -19" strokeWidth="3" />
@@ -160,11 +160,11 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
         <Flask />
       </span>,
     );
-  if (plus.rubies)
+  if (plus.emeralds)
     lines.push(
-      <span className="plus-ruby" title={tr(lang, 'vpTokens')}>
-        +{plus.rubies}
-        <Ruby />
+      <span className="plus-emerald" title={tr(lang, 'vpTokens')}>
+        +{plus.emeralds}
+        <Emerald />
       </span>,
     );
   const text = c.text[lang];
@@ -394,7 +394,7 @@ function SymItem({ s, lang }: { s: Sym; lang: Lang }) {
   // moneta: płaska złota moneta jak w grze, bez cyfry
   if (s.k === 'coin') icon = <span className="coin sym-coin" />;
   else if (s.k === 'potion') icon = <Flask small />;
-  else if (s.k === 'ruby') icon = <Ruby />;
+  else if (s.k === 'emerald') icon = <Emerald />;
   else if (s.k === 'act') icon = <span className="sym-a">A</span>;
   else icon = <SymIcon k={s.k} lang={lang} />;
   // liczba z plusem przed symbolem (moneta bez cyfry w środku – nie myli się z kosztem)

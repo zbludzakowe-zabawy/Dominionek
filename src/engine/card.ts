@@ -11,13 +11,13 @@ export interface Plus {
   buys?: number;
   coins?: number;
   potions?: number;
-  /** Rubiny (żetony PZ, Skarbiec Smoka). */
-  rubies?: number;
+  /** Szmaragdy (żetony PZ, Skarbiec Smoka). */
+  emeralds?: number;
 }
 
-/** Czy karta daje Rubiny (bonus `plus.rubies` albo `{R}` w tekście) – wtedy UI pokazuje licznik. */
-export function givesRubies(c: CardDef): boolean {
-  return !!c.plus?.rubies || c.text.en.includes('{R}');
+/** Czy karta daje Szmaragdy (bonus `plus.emeralds` albo `{E}` w tekście) – wtedy UI pokazuje licznik. */
+export function givesEmeralds(c: CardDef): boolean {
+  return !!c.plus?.emeralds || c.text.en.includes('{E}');
 }
 
 export interface CardDef {

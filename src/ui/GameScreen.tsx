@@ -1,13 +1,13 @@
 import { LogIcon } from './Icons';
 import { useEffect, useRef, useState } from 'react';
 import { decide, type Plan } from '../engine/bot';
-import { givesRubies, isType } from '../engine/card';
+import { givesEmeralds, isType } from '../engine/card';
 import { card } from '../engine/cards';
 import { Game } from '../engine/game';
 import { makePlan } from '../engine/plan';
 import type { Answer, Decision, Lang } from '../engine/types';
 import { msg, tr } from '../i18n';
-import { CardFace, Coin, ConfirmButton, Flask, PileTile, PlayedCard, Ruby, useEscape } from './CardView';
+import { CardFace, Coin, ConfirmButton, Flask, PileTile, PlayedCard, Emerald, useEscape } from './CardView';
 import { typeKey } from './art';
 import { useCardFx } from './Fx';
 import { saveGame, type SavedGame, type Settings, CARDS_REV } from './store';
@@ -279,7 +279,7 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
 
   // ---------- dane do widoku ----------
   const me = game.players[HUMAN];
-  const showRubies = game.kingdom.some((id) => givesRubies(card(id))) || game.players.some((p) => p.vpTokens > 0);
+  const showEmeralds = game.kingdom.some((id) => givesEmeralds(card(id))) || game.players.some((p) => p.vpTokens > 0);
   const turn = game.turn;
   const current = game.players[turn.player];
   const myDecision = d && d.player === HUMAN ? d : null;
@@ -546,9 +546,9 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
       </header>
 
       <div className="opponents">
-        {/* rubiny: licznik tylko w grach z kartą, która je daje (albo gdy ktoś już je ma) */}
+        {/* szmaragdy: licznik tylko w grach z kartą, która je daje (albo gdy ktoś już je ma) */}
         {[me, ...game.players.filter((p) => p.id !== HUMAN)].map((p) => (
-          <div key={p.id} data-p={p.id} className={'opp' + (turn.player === p.id ? ' active' : '') + (p.id === HUMAN ? ' me' : '') + (showRubies ? ' rubies' : '')}>
+          <div key={p.id} data-p={p.id} className={'opp' + (turn.player === p.id ? ' active' : '') + (p.id === HUMAN ? ' me' : '') + (showEmeralds ? ' emeralds' : '')}>
             <div className="opp-main">
               <div className="opp-name">
                 {online && !p.bot && p.id !== HUMAN && (
@@ -564,9 +564,9 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
                 <span title={t('hand')}>✋ {p.hand.length}</span>
                 <span className="opp-deck" title={t('deck')}>▤ {p.deck.length}</span>
               </div>
-              {showRubies && (
-                <span className="opp-ruby">
-                  <Ruby n={p.vpTokens} title={t('vpTokens')} />
+              {showEmeralds && (
+                <span className="opp-emerald">
+                  <Emerald n={p.vpTokens} title={t('vpTokens')} />
                 </span>
               )}
             </div>

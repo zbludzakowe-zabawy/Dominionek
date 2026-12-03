@@ -4,7 +4,7 @@
 // opisuje lista EXTRA.
 import { card } from '../engine/cards';
 
-export type SymKind = 'card' | 'act' | 'buy' | 'coin' | 'potion' | 'ruby' | 'vp' | 'trash' | 'discard' | 'more';
+export type SymKind = 'card' | 'act' | 'buy' | 'coin' | 'potion' | 'emerald' | 'vp' | 'trash' | 'discard' | 'more';
 
 export interface Sym {
   k: SymKind;
@@ -18,8 +18,8 @@ const trash = (n?: number): Sym => ({ k: 'trash', n });
 const discard = (n?: number): Sym => ({ k: 'discard', n });
 const vp = (n?: number, plus = false): Sym => ({ k: 'vp', n, plus });
 const more: Sym = { k: 'more' };
-/** Rubiny z efektu karty (np. „+1 Rubin za…”); `plus.rubies` dochodzi samo. */
-export const ruby = (n?: number): Sym => ({ k: 'ruby', n, plus: true });
+/** Szmaragdy z efektu karty (np. „+1 Szmaragd za…”); `plus.emeralds` dochodzi samo. */
+export const emerald = (n?: number): Sym => ({ k: 'emerald', n, plus: true });
 
 /** Efekty spoza `plus`/`coins`, w kolejności wyświetlania (po standardowych bonusach). */
 export const EXTRA: Record<string, Sym[]> = {
@@ -113,7 +113,7 @@ export function cardSymbols(id: string): Sym[] {
   if (p.buys) out.push({ k: 'buy', n: p.buys, plus: true });
   if (p.coins) out.push({ k: 'coin', n: p.coins, plus: true });
   if (p.potions) out.push({ k: 'potion', n: p.potions, plus: true });
-  if (p.rubies) out.push({ k: 'ruby', n: p.rubies, plus: true });
+  if (p.emeralds) out.push({ k: 'emerald', n: p.emeralds, plus: true });
   // skarb: wartość monety (bez plusa), Eliksir
   if (c.coins !== undefined && c.coins > 0) out.push({ k: 'coin', n: c.coins });
   if (c.potions) out.push({ k: 'potion', n: c.potions });
