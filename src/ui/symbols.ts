@@ -66,7 +66,7 @@ export const EXTRA: Record<string, Sym[]> = {
   lair: [vp(), more],
   hoardkey: [more],
   dragonpurse: [more],
-  goldsmith: [trash(), emerald(), more],
+  goldsmith: [trash(), more],
   wyrmlord: [emerald(), more],
   elderdragon: [trash(), more],
   // Wieża Alchemika

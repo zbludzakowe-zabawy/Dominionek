@@ -73,28 +73,26 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t('Moneychanger', 'Kantor'),
     text: t(
-      'You may trash a Treasure from your hand for + coins equal to its value plus 1.',
-      'Możesz spalić Skarb z ręki i wziąć tyle monet, ile był wart, plus 1.',
+      'You may trash any number of Treasures from your hand. + coins equal to their total value, plus 1 per card trashed.',
+      'Możesz spalić dowolną liczbę Skarbów z ręki. Dostajesz tyle monet, ile były warte, plus 1 za każdą spaloną kartę.',
     ),
     types: ['action'],
-    cost: 3,
+    cost: 4,
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
-        prompt: { k: 'prompt.trashTreasure' },
+        prompt: { k: 'prompt.trashTreasures' },
         min: 0,
-        max: 1,
+        max: p.hand.length,
         filter: isTreasure,
         purpose: 'trash',
         source: 'moneychanger',
-        hint: (() => {
-          const i = p.hand.indexOf('copper');
-          return { t: 'cards', is: i >= 0 ? [i] : [] };
-        })(),
+        // boty palą Grosze
+        hint: { t: 'cards', is: p.hand.flatMap((id, i) => (id === 'copper' ? [i] : [])) },
       });
       if (!is.length) return;
-      const [id] = g.takeFromHand(p, is);
-      g.trashCards(p, [id]);
-      g.turn.coins += (card(id).coins ?? 0) + 1;
+      const out = g.takeFromHand(p, is);
+      g.trashCards(p, out);
+      g.turn.coins += out.reduce((n, id) => n + (card(id).coins ?? 0) + 1, 0);
     },
     ai: { value: 4, role: 'trash' },
   },
@@ -106,7 +104,7 @@ export const HOARD: CardDef[] = [
     name: t('Gilded Scale', 'Złota Łuska'),
     text: t('', ''),
     types: ['treasure'],
-    cost: 3,
+    cost: 2,
     coins: 1,
     plus: { buys: 1 },
     ai: { value: 4, role: 'money' },
@@ -121,7 +119,7 @@ export const HOARD: CardDef[] = [
     ),
     types: ['action', 'attack'],
     cost: 5,
-    plus: { coins: 2 },
+    plus: { coins: 1 },
     *play(g, p) {
       yield* g.attack(p, function* (v) {
         // z Urokiem na ręce ofiara wybiera (bot: odrzuca Urok)
@@ -275,7 +273,7 @@ export const HOARD: CardDef[] = [
     text: t('Discard 2 cards.', 'Odrzuć 2 karty.'),
     types: ['action'],
     cost: 5,
-    plus: { cards: 2, actions: 2, buys: 2, coins: 2 },
+    plus: { cards: 2, actions: 2, buys: 1, coins: 2 },
     *play(g, p) {
       const n = Math.min(2, p.hand.length);
       if (!n) return;
@@ -371,13 +369,14 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t('Goldsmith', 'Złotnik'),
     text: t(
-      "Gain a Gold. You may trash a Treasure from your hand. If it isn't a Penny, +1 {E}.",
-      'Zdobądź Złoto. Możesz spalić Skarb z ręki. Jeśli to nie Grosz, +1 {E}.',
+      'Gain a Gold. You may trash a Treasure from your hand. If it is a Penny, +1 Card; otherwise +1 {E}.',
+      'Zdobądź Złoto. Możesz spalić Skarb z ręki. Jeśli to Grosz, +1 karta; jeśli inny Skarb, +1 {E}.',
     ),
     types: ['action'],
     cost: 6,
     *play(g, p) {
       g.gain(p, 'gold');
+      const cop = p.hand.indexOf('copper');
       const is = yield* g.chooseFromHand(p, {
         prompt: { k: 'prompt.trashTreasure' },
         min: 0,
@@ -385,10 +384,13 @@ export const HOARD: CardDef[] = [
         filter: isTreasure,
         purpose: 'trash',
         source: 'goldsmith',
+        hint: { t: 'cards', is: cop >= 0 ? [cop] : [] },
       });
       const out = g.takeFromHand(p, is);
       g.trashCards(p, out);
-      if (out.length && out[0] !== 'copper') g.addVp(p, 1);
+      if (!out.length) return;
+      if (out[0] === 'copper') g.draw(p, 1);
+      else g.addVp(p, 1);
     },
     ai: { value: 6, role: 'gain' },
   },

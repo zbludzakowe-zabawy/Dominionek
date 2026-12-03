@@ -41,15 +41,26 @@ describe('Skarbiec Smoka – szmaragdy i nowe efekty', () => {
     expect(g.turn.coins).toBe(1);
   });
 
-  it('Złotnik: szmaragd tylko za spalony Skarb inny niż Grosz', () => {
+  it('Złotnik: za spalony Grosz +1 karta, za inny Skarb szmaragd', () => {
     const g = new Game(setup());
     const p = g.players[g.turn.player];
     p.hand = ['copper', 'silver'];
     run(g.resolve(p, 'goldsmith'), [{ t: 'cards', is: [0] }]);
     expect(p.vpTokens).toBe(0);
+    expect(p.hand.length).toBe(2);
     p.hand = ['silver'];
     run(g.resolve(p, 'goldsmith'), [{ t: 'cards', is: [0] }]);
     expect(p.vpTokens).toBe(1);
+  });
+
+  it('Kantor: pali dowolne Skarby, monety = wartość + liczba kart', () => {
+    const g = new Game(setup());
+    const p = g.players[g.turn.player];
+    p.hand = ['copper', 'gold', 'homestead', 'silver'];
+    const is = p.hand.flatMap((id, i) => (id === 'homestead' ? [] : [i]));
+    run(g.resolve(p, 'moneychanger'), [{ t: 'cards', is }]);
+    expect(g.turn.coins).toBe(1 + 3 + 2 + 3);
+    expect(p.hand).toEqual(['homestead']);
   });
 
   it('Klucz do Skarbca jest wart 1 PZ', () => {

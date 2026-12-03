@@ -48,7 +48,7 @@ const CHANGED_IN: Record<number, string[]> = {
   2: ['retort', 'homunculus', 'alembic', 'magnumopus'],
   3: ['homunculus'],
   4: ['weaver', 'siren', 'minstrel', 'inn', 'orchard'],
-  5: ['hoardrat', 'wyrmling', 'gemcutter', 'hoardkey', 'mint', 'goldsmith', 'elderdragon'],
+  5: ['hoardrat', 'moneychanger', 'gildedscale', 'altar', 'wyrmling', 'gemcutter', 'hoardkey', 'mint', 'goldsmith', 'elderdragon'],
 };
 
 const SETTINGS_KEY = 'crownforge-settings';

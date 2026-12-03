@@ -104,3 +104,9 @@ Mapa 33%, Skrytka i Danina 18%, Mennica 3%, reszta 0%.
 Pojedynki (1500 gier): Smoczątko×2 kontra Szlifierz×2 60%, kontra Danina×2 77%, kontra Smokowij 80%;
 Smokowij kontra Smocza Mama + Skrytka 41%; Grota×2 kontra Rachmistrz×2 85%; Szlifierz×2 kontra Kantor 93%.
 Uwaga: Prastary Smok i Złotnik wychodzą słabo także przez boty (palą tylko śmieci, potem zdobywają tanie karty).
+
+Zmiany (03.12, po pomiarach): Smoczątko +1 moneta (było +2), Smocza Mama +1 zakup (było +2), Złotnik: za spalony Grosz
++1 karta, Złota Łuska za 2, Kantor za 4 – pali dowolne Skarby, monety = ich wartość + 1 za każdą kartę.
+Wyniki: Smoczątko 77 78 76 76 (vs ×1/×2: 79/79, wybierane 43%; kontra Szlifierz×2 33%, Danina×2 59%, Smokowij 62%);
+Smocza Mama bez zmian 77 86 87 87 (wybierana 89% – zakupy w symulacji prawie nic nie znaczą); Złotnik vs ×1/×2 49/35;
+Złota Łuska 49 50 49 49; Kantor 47 27 20 19 (bot pali same Grosze; więcej niż 1 Kantor przerzedza talię za bardzo).
