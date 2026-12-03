@@ -54,7 +54,7 @@ export const HOARD: CardDef[] = [
       if (isTreasure(id)) g.addToHand(p, [id]);
       else g.discardCards(p, [id], false);
     },
-    ai: { value: 3, role: 'cantrip' },
+    ai: { value: 4, role: 'village' },
   },
 
   // ---------- koszt 3 ----------
