@@ -114,7 +114,7 @@ export const COURT: CardDef[] = [
     name: t('Court Rumor', 'Plotka'),
     text: t(
       'Each other player reveals the top card of their deck. For each, you choose: they discard it or put it back.',
-      'Każdy inny gracz odkrywa wierzchnią kartę talii. Ty decydujesz: odrzuca ją czy odkłada z powrotem.',
+      'Przeciwnicy odkrywają wierzchnią kartę talii. Ty decydujesz o każdej: odrzucona czy wraca na talię.',
     ),
     types: ['action', 'attack'],
     cost: 3,
@@ -310,7 +310,7 @@ export const COURT: CardDef[] = [
     name: t('Scandal', 'Skandal'),
     text: t(
       'Each other player chooses one: discard 2 cards; or gain a Hex.',
-      'Każdy inny gracz wybiera jedno: odrzuca 2 karty; albo zdobywa Urok.',
+      'Przeciwnicy wybierają jedno: odrzucają 2 karty; albo zdobywają Urok.',
     ),
     types: ['action', 'attack'],
     cost: 5,
@@ -342,7 +342,7 @@ export const COURT: CardDef[] = [
     name: t('Contessa', 'Hrabianka'),
     text: t(
       'Choose one: +2 Cards; or each other player discards down to 3 cards in hand.',
-      'Wybierz jedno: +2 karty; albo każdy inny gracz odrzuca karty, aż zostaną mu 3 na ręce.',
+      'Wybierz jedno: +2 karty; albo przeciwnicy odrzucają karty, aż zostaną im 3 na ręce.',
     ),
     types: ['action', 'attack'],
     cost: 5,

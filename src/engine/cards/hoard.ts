@@ -117,7 +117,7 @@ export const HOARD: CardDef[] = [
     name: t('Wyrmling', 'Smoczątko'),
     text: t(
       'Each other player discards a Hex or gains a Penny and a Hex.',
-      'Każdy inny gracz odrzuca Urok albo zdobywa Grosz i Urok.',
+      'Przeciwnicy odrzucają Urok albo zdobywają Grosz i Urok.',
     ),
     types: ['action', 'attack'],
     cost: 4,
@@ -178,7 +178,7 @@ export const HOARD: CardDef[] = [
     name: t("Dragon's Tribute", 'Smocza Danina'),
     text: t(
       'Each other player gains a Penny onto their deck.',
-      'Każdy inny gracz zdobywa Grosz na wierzch swojej talii.',
+      'Przeciwnicy zdobywają Grosz na wierzch swojej talii.',
     ),
     types: ['action', 'attack'],
     cost: 4,
@@ -398,7 +398,7 @@ export const HOARD: CardDef[] = [
     name: t('Wyrmlord', 'Smokowij'),
     text: t(
       'Each other player discards down to 3 cards in hand.\n\nWhile this is in play, when you buy a card, +1 {E}.',
-      'Każdy inny gracz odrzuca karty, aż zostaną mu 3 na ręce.\n\nDopóki ta karta jest w grze, za każdą kupioną kartę +1 {E}.',
+      'Przeciwnicy odrzucają karty, aż zostaną im 3 na ręce.\n\nDopóki ta karta jest w grze, za każdą kupioną kartę +1 {E}.',
     ),
     types: ['action', 'attack'],
     cost: 6,
