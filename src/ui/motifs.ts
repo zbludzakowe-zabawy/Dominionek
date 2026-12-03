@@ -285,6 +285,12 @@ export const MOTIFS: Record<string, Motif> = {
     m: 'M9 28h30v15h-30zM9 28q15 -12 30 0M9 34h30M4 44h40',
     a: 'M22 31h4v5h-4z' + c(16, 8, 2.6) + c(24, 4, 2.6) + c(32, 10, 2.6) + c(20, 15, 2.6),
   },
+  // Smocza Grota: skalne wejście z naciekami, w środku lśniący szmaragd i monety
+  grotto: {
+    m: 'M2 44H46M4 44Q5 22 17 13Q27 6 37 13Q46 21 44 44M12 44Q11 27 24 24Q37 27 36 44M17 29l1.2 4.5l1.2 -4.5M27 26.5l1 5.5l1 -5.5M31 29l.8 3.5l.8 -3.5',
+    a: 'M20 35h8l3 3l-7 5.5l-7 -5.5zM17 38h14M22 35l-1 3l3 5.5l3 -5.5l-1 -3' + spark(33, 32, 1.8),
+    f: c(14.5, 42.6, 1.3) + c(33.5, 42.6, 1.3),
+  },
   ancientcoin: {
     m: c(24, 25, 15) + 'M24 8v2M24 40v2M7 25h2M39 25h2M12 13l1.4 1.4M36 13l-1.4 1.4M12 37l1.4 -1.4M36 37l-1.4 -1.4',
     a: 'M16 31Q16 21 25 20L30 15L30 20Q34 21 34 25L29 26Q27 32 16 31Z',
@@ -328,6 +334,12 @@ export const MOTIFS: Record<string, Motif> = {
   goldsmith: {
     m: e(18, 33, 11, 6.5) + e(18, 33, 7, 3.6) + 'M4 44h40',
     a: 'M18 22l-3 -4h6zM30 22L41 9M37 5l7 4l-3 5l-7 -4z',
+  },
+  // Smokowij: smok wijący się w esach, koniec ogona zakręca w pętelkę z grotem
+  wyrmlord: {
+    m: 'M16 16Q27 11 28 21Q29 30 19 32Q10 34 13 40Q17 45 29 42Q40 39 41 29Q42 22 39 17Q37 13 37.5 10Q38.5 5.5 43 6Q46.5 7 45.5 10.5Q44.5 13.5 41 12.5Q39 11.5 40 9.5M16 16L10 13L3 15L8 17L3 19L10 20L16 19M12 13l2 -6l2 6M2 44H46',
+    a: 'M40 9.5l.6 -3l2.2 2.4zM22 13.5l1.5 -3l1.5 3.3M28 25l3 -2l.5 3.5M21 34l-2 3l3.5 .5',
+    f: c(10.5, 16, 0.9),
   },
   elderdragon: {
     m:

@@ -84,14 +84,25 @@ export function Coin({ n, small }: { n: number | string; small?: boolean }) {
 
 /** Eliksir – fioletowa buteleczka (druga waluta). Z liczbą, gdy podana. */
 /** W tekście karty `{P}` oznacza ikonkę Eliksiru. */
+/** Ikony w tekście karty: {P} = Eliksir, {E} = Szmaragd. */
 function withIcons(text: string): React.ReactNode {
-  if (!text.includes('{P}')) return text;
-  return text.split('{P}').map((part, i) => (
-    <span key={i}>
-      {i > 0 && <Flask inline />}
-      {part}
+  if (!/\{[PE]\}/.test(text)) return text;
+  return text.split(/(\{[PE]\})/).map((part, i) =>
+    part === '{P}' ? <Flask key={i} inline /> : part === '{E}' ? <Emerald key={i} inline /> : <span key={i}>{part}</span>,
+  );
+}
+
+/** Szmaragd (żeton PZ ze Skarbca Smoka): szlifowany kamień, kontur w kolorze ramki PZ. */
+export function Emerald({ n, inline, title }: { n?: number; inline?: boolean; title?: string }) {
+  return (
+    <span className={'emerald' + (inline ? ' inline' : '')} title={title ?? 'Emerald'}>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M14 16h20l8 9l-18 19l-18 -19z" strokeWidth="4" />
+        <path d="M6 25h36M18 25l6 -9l6 9M18 25l6 19l6 -19" strokeWidth="3" />
+      </svg>
+      {n !== undefined && <b>{n}</b>}
     </span>
-  ));
+  );
 }
 
 export function Flask({ n, small, big, inline }: { n?: number; small?: boolean; big?: boolean; inline?: boolean }) {
@@ -149,6 +160,17 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
         <Flask />
       </span>,
     );
+  // Szmaragdy: w skarbie (duża moneta) pod wartością karty, w innych kartach z resztą bonusów
+  const big = c.coins !== undefined || !!c.potions;
+  const emeralds = plus.emeralds ? (
+    <div className="c-plus">
+      <span className="plus-emerald" title={tr(lang, 'vpTokens')}>
+        +{plus.emeralds}
+        <Emerald />
+      </span>
+    </div>
+  ) : null;
+  if (emeralds && !big) lines.push(emeralds.props.children);
   const text = c.text[lang];
   return (
     <div className={`card ${typeClass(c)} ${className}`} {...press} role="button" aria-label={c.name[lang]}>
@@ -178,6 +200,7 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
             )}
           </div>
         )}
+        {big && emeralds}
         {c.vp !== undefined && c.coins === undefined && !c.potions && (
           <div className={'c-big vp' + (c.vp < 0 ? ' neg' : '')}>{c.vp > 0 ? c.vp : c.vp}<small>{tr(lang, 'vp')}</small></div>
         )}
@@ -376,6 +399,7 @@ function SymItem({ s, lang }: { s: Sym; lang: Lang }) {
   // moneta: płaska złota moneta jak w grze, bez cyfry
   if (s.k === 'coin') icon = <span className="coin sym-coin" />;
   else if (s.k === 'potion') icon = <Flask small />;
+  else if (s.k === 'emerald') icon = <Emerald />;
   else if (s.k === 'act') icon = <span className="sym-a">A</span>;
   else icon = <SymIcon k={s.k} lang={lang} />;
   // liczba z plusem przed symbolem (moneta bez cyfry w środku – nie myli się z kosztem)

@@ -208,6 +208,17 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 .flask.inline svg { display: inline-block; }
 .plus-coin { display: inline-flex; align-items: center; gap: .15em; }
 .plus-coin .coin { font-size: inherit; width: .95em; height: .95em; }
+/* Szmaragd (żeton PZ, Skarbiec Smoka) – kontur szlifowanego kamienia w kolorze ramki PZ */
+:root { --emerald: var(--t-victory); }
+.emerald { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--emerald); font-variant-numeric: tabular-nums; }
+.emerald svg { width: 1.05em; height: 1.05em; display: block; fill: none; stroke: var(--emerald); stroke-linejoin: round; stroke-linecap: round; }
+.emerald b { font-weight: 400; color: #d6e8c2; }
+.emerald.inline { display: inline; }
+.emerald.inline svg { display: inline-block; vertical-align: -.15em; }
+/* ten sam rozmiar co moneta w „+N moneta” */
+.plus-emerald { display: inline-flex; align-items: center; gap: .15em; }
+.plus-emerald .emerald svg { width: .95em; height: .95em; }
+.card .emerald b { color: inherit; }
 .plus-flask { display: inline-flex; align-items: center; gap: 1px; }
 .plus-flask .flask svg { width: 1em; height: 1.25em; stroke: var(--flask-line-paper); stroke-width: 1.6; }
 .tile .cost { position: absolute; left: 4px; bottom: 3px; }
@@ -312,6 +323,13 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 .opp-name { grid-area: name; }
 .opp-stats { grid-area: stats; }
 .vp-badge { grid-area: vp; }
+/* szmaragdy: obok ręki/talii; na wąskim ekranie w linijce imienia, nad PZ */
+.opp.emeralds { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name name vp" "stats emerald vp"; }
+.opp-emerald { grid-area: emerald; margin-top: 2px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .opp.emeralds { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name emerald" "stats vp"; }
+  .opp-emerald { margin-top: 0; justify-self: end; font-size: .75rem; }
+}
 @media (max-width: 560px) {
   .opp { grid-template-areas: "name name" "stats vp"; padding: 4px 6px; column-gap: 4px; }
   .opp-stats { gap: 5px; font-size: .75rem; }

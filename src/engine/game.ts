@@ -248,6 +248,8 @@ export class Game {
         t.boughtSomething = true;
         this.logMsg(p.id, 'log.buy', { card: '@' + a.pile });
         this.gain(p, a.pile, 'discard', true);
+        for (const id of [...p.play]) card(id).onBuyWhileInPlay?.(this, p, a.pile);
+        card(a.pile).onBuy?.(this, p);
       }
     }
 
@@ -288,6 +290,7 @@ export class Game {
       if (c.plus.buys) t.buys += c.plus.buys;
       if (c.plus.coins) t.coins += c.plus.coins;
       if (c.plus.potions) t.potions += c.plus.potions;
+      if (c.plus.emeralds) this.addVp(p, c.plus.emeralds);
     }
     if (c.play) yield* c.play(this, p);
   }
@@ -346,7 +349,7 @@ export class Game {
     return out;
   }
 
-  /** Żetony Punktów Zwycięstwa. */
+  /** Szmaragdy – żetony Punktów Zwycięstwa (doliczane do wyniku). */
   addVp(p: PlayerState, n: number): void {
     p.vpTokens += n;
     this.logMsg(p.id, 'log.vpToken', { n });

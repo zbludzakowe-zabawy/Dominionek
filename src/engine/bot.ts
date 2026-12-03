@@ -129,6 +129,8 @@ export function chooseBuy(
   rnd: Rnd = Math.random,
   plan?: Plan,
 ): string | null {
+  // Mennica przy kupnie pali zagrane Skarby – nie kupuj jej, gdy w grze jest coś lepszego niż Grosze
+  if (g.turn.phase === 'buy' && p.play.some((id) => isTreasure(id) && id !== 'copper')) allowed = allowed.filter((id) => id !== 'mint');
   const can = (id: string) => allowed.includes(id) && c(id).cost <= coins;
   const citadels = endPileLeft(g);
   const hasPalace = g.supply.palace !== undefined;

@@ -110,7 +110,7 @@ export const TOWER: CardDef[] = [
     name: t('Noxious Vapors', 'Trujące Opary'),
     text: t(
       'Each other player chooses: discard a Treasure, or gain a Hex.',
-      'Każdy inny gracz wybiera: odrzuca Skarb albo zdobywa Urok.',
+      'Przeciwnicy wybierają: odrzucają Skarb albo zdobywają Urok.',
     ),
     types: ['action', 'attack'],
     cost: 4,
