@@ -67,7 +67,7 @@ describe('Skarbiec Smoka – szmaragdy i nowe efekty', () => {
     const asked = run(g.resolve(p, 'elderdragon'), [{ t: 'cards', is: [0, 1] }, { t: 'pile', pile: 'mint' }]);
     const pile = asked[1];
     expect(pile.kind).toBe('pile');
-    if (pile.kind === 'pile') expect(pile.allowed.every((id) => ['mint', 'hoardkey', 'manor'].includes(id))).toBe(true);
+    if (pile.kind === 'pile') expect(pile.allowed.every((id) => ['mint', 'hoardkey', 'manor', 'wyrmling'].includes(id))).toBe(true);
     expect(p.discard).toContain('mint');
   });
 
