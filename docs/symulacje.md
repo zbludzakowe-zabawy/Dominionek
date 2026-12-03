@@ -110,3 +110,6 @@ Zmiany (03.12, po pomiarach): Smoczątko +1 moneta (było +2), Smocza Mama +1 za
 Wyniki: Smoczątko 77 78 76 76 (vs ×1/×2: 79/79, wybierane 43%; kontra Szlifierz×2 33%, Danina×2 59%, Smokowij 62%);
 Smocza Mama bez zmian 77 86 87 87 (wybierana 89% – zakupy w symulacji prawie nic nie znaczą); Złotnik vs ×1/×2 49/35;
 Złota Łuska 49 50 49 49; Kantor 47 27 20 19 (bot pali same Grosze; więcej niż 1 Kantor przerzedza talię za bardzo).
+Smocza Mama +1 moneta (było +2): vs ×1/×2/×3 61/65/62% (było 74/88), wybierana 16% (było 89%); kontra Skrytka×2 37%,
+Grota×2 32%, Szlifierz×2 23%, Smoczątko×2 29%. Po tej zmianie najczęściej wybierany jest Szlifierz (89%), dalej
+Smoczątko 64%, Smokowij 60%, Grota 57%, Mapa 54%.

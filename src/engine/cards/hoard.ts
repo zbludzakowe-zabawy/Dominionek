@@ -273,7 +273,7 @@ export const HOARD: CardDef[] = [
     text: t('Discard 2 cards.', 'Odrzuć 2 karty.'),
     types: ['action'],
     cost: 5,
-    plus: { cards: 2, actions: 2, buys: 1, coins: 2 },
+    plus: { cards: 2, actions: 2, buys: 1, coins: 1 },
     *play(g, p) {
       const n = Math.min(2, p.hand.length);
       if (!n) return;

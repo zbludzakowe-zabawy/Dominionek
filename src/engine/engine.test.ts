@@ -216,7 +216,7 @@ describe('silnik', () => {
     expect(g.turn.coins).toBe(4);
   });
 
-  it('Smocza Mama: +2 karty, +2 akcje, +1 zakup, +2 monety, odrzuć 2', () => {
+  it('Smocza Mama: +2 karty, +2 akcje, +1 zakup, +1 moneta, odrzuć 2', () => {
     const g = new Game(makeSetup(13, 2));
     const p = g.players[0];
     p.hand = ['copper', 'homestead', 'silver'];
@@ -227,7 +227,7 @@ describe('silnik', () => {
     expect(p.hand.length).toBe(5);
     expect(g.turn.actions).toBe(t0.actions + 2);
     expect(g.turn.buys).toBe(t0.buys + 1);
-    expect(g.turn.coins).toBe(t0.coins + 2);
+    expect(g.turn.coins).toBe(t0.coins + 1);
     expect(r.done).toBe(false);
     const d = r.value as Extract<import('./types').Decision, { kind: 'cards' }>;
     expect(d.min).toBe(2);
