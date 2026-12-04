@@ -6,6 +6,7 @@ import { card } from '../engine/cards';
 import { Game } from '../engine/game';
 import { makePlan } from '../engine/plan';
 import type { Answer, Decision, Lang } from '../engine/types';
+import { LANGS } from '../engine/types';
 import { msg, tr } from '../i18n';
 import { CardFace, Coin, ConfirmButton, Flask, PileTile, PlayedCard, Emerald, useEscape } from './CardView';
 import { typeKey } from './art';
@@ -915,7 +916,7 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
             <div className="menu-row">
               <span>{t('language')}</span>
               <div className="seg">
-                {(['en', 'pl'] as const).map((l) => (
+                {LANGS.map((l) => (
                   <button key={l} className={lang === l ? 'on' : ''} onClick={() => onSettings({ lang: l })}>
                     {l.toUpperCase()}
                   </button>

@@ -1,13 +1,13 @@
 import type { CardDef } from '../card';
+import { t } from './text';
 
-const none = { en: '', pl: '' };
 
 export const BASIC: CardDef[] = [
   {
     id: 'copper',
     set: 'basic',
-    name: { en: 'Penny', pl: 'Grosz' },
-    text: none,
+    name: t('Penny', 'Grosz'),
+    text: t('', ''),
     types: ['treasure'],
     cost: 0,
     coins: 1,
@@ -16,8 +16,8 @@ export const BASIC: CardDef[] = [
   {
     id: 'silver',
     set: 'basic',
-    name: { en: 'Silver', pl: 'Srebro' },
-    text: none,
+    name: t('Silver', 'Srebro'),
+    text: t('', ''),
     types: ['treasure'],
     cost: 3,
     coins: 2,
@@ -26,8 +26,8 @@ export const BASIC: CardDef[] = [
   {
     id: 'gold',
     set: 'basic',
-    name: { en: 'Gold', pl: 'Złoto' },
-    text: none,
+    name: t('Gold', 'Złoto'),
+    text: t('', ''),
     types: ['treasure'],
     cost: 6,
     coins: 3,
@@ -36,8 +36,8 @@ export const BASIC: CardDef[] = [
   {
     id: 'homestead',
     set: 'basic',
-    name: { en: 'Homestead', pl: 'Zagroda' },
-    text: none,
+    name: t('Homestead', 'Zagroda'),
+    text: t('', ''),
     types: ['victory'],
     cost: 2,
     vp: 1,
@@ -46,8 +46,8 @@ export const BASIC: CardDef[] = [
   {
     id: 'manor',
     set: 'basic',
-    name: { en: 'Manor', pl: 'Dwór' },
-    text: none,
+    name: t('Manor', 'Dwór'),
+    text: t('', ''),
     types: ['victory'],
     cost: 5,
     vp: 3,
@@ -56,8 +56,8 @@ export const BASIC: CardDef[] = [
   {
     id: 'citadel',
     set: 'basic',
-    name: { en: 'Citadel', pl: 'Cytadela' },
-    text: none,
+    name: t('Citadel', 'Cytadela'),
+    text: t('', ''),
     types: ['victory'],
     cost: 8,
     vp: 6,
@@ -66,8 +66,8 @@ export const BASIC: CardDef[] = [
   {
     id: 'hex',
     set: 'basic',
-    name: { en: 'Hex', pl: 'Urok' },
-    text: none,
+    name: t('Hex', 'Urok'),
+    text: t('', ''),
     types: ['curse'],
     cost: 0,
     vp: -1,

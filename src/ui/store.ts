@@ -56,7 +56,8 @@ const SAVE_KEY = 'crownforge-save';
 
 const defaultLang = (): Lang => {
   try {
-    return navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en';
+    const l = navigator.language?.toLowerCase() ?? '';
+    return l.startsWith('pl') ? 'pl' : l.startsWith('es') ? 'es' : 'en';
   } catch {
     return 'en';
   }

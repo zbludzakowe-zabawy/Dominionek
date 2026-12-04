@@ -20,7 +20,7 @@ Karty mają własne nazwy, teksty i abstrakcyjne wzory. Gra jest po angielsku, z
 - **Gra solo** przeciwko 1–3 botom, każdy na poziomie łatwym, średnim lub trudnym.
   Trudny bot na starcie partii rozgrywa w pamięci gry próbne i wybiera plan pod wylosowane Królestwo.
 - **Królestwo**: losowanie 10 kart, ponowne losowanie pojedynczej karty albo ręczny wybór.
-- **EN/PL**: przełącznik języka na każdym ekranie.
+- **EN/PL/ES**: przełącznik języka na każdym ekranie (hiszpański z Hiszpanii).
 - **Autozapis**: gra zapisuje się po każdym ruchu i wraca po zamknięciu aplikacji.
 - **Gra online** dla 2–4 osób (plus boty) przez link-pokój, bez logowania – opis i zakładanie bazy: `docs/gra-online.md`.
 
@@ -79,6 +79,6 @@ pushu na `main` (jednorazowo: Settings → Pages → Source: GitHub Actions).
   - `bot.ts`, `plan.ts`: boty i planowanie trudnego bota
   - `setup.ts`: losowanie Królestwa
 - `src/ui/`: interfejs (React): ekrany, karty, rysunki kart (`motifs.ts`), tła i symbole pakietów (`art.ts`), zapis (`store.ts`)
-- `src/i18n.ts`: teksty EN/PL
+- `src/i18n.ts`: teksty EN/PL/ES (hiszpańskie nazwy i teksty kart: `src/engine/cards/es.ts`)
 - `src/pwa.ts`, `src/sw-template.js`: instalacja, tryb offline, baner aktualizacji
 - `public/`: manifest i ikony (`scripts/icon.svg` → `scripts/make-icons.cjs`)

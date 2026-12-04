@@ -1,7 +1,8 @@
 // Wspólne typy silnika. Silnik jest czysty (bez DOM) i deterministyczny:
 // stan gry = ustawienia + ziarno + lista odpowiedzi na decyzje.
 
-export type Lang = 'en' | 'pl';
+export const LANGS = ['en', 'pl', 'es'] as const;
+export type Lang = (typeof LANGS)[number];
 export type Text = Record<Lang, string>;
 
 /** Komunikat do przetłumaczenia: klucz z i18n + parametry. Parametr zaczynający się od "@" to id karty. */

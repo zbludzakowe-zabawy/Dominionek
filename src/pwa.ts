@@ -56,9 +56,9 @@ export function initPwa(): void {
 
   // teksty banerów w języku aplikacji
   const applyLang = () => {
-    const pl = document.documentElement.lang === 'pl';
+    const lang = document.documentElement.lang;
     document.querySelectorAll<HTMLElement>('[data-en]').forEach((el) => {
-      el.innerHTML = (pl ? el.dataset.pl : el.dataset.en) ?? '';
+      el.innerHTML = (lang === 'pl' ? el.dataset.pl : lang === 'es' ? el.dataset.es : el.dataset.en) ?? el.dataset.en ?? '';
     });
   };
   new MutationObserver(applyLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

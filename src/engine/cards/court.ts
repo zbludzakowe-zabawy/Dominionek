@@ -7,7 +7,7 @@ import type { Game } from '../game';
 import type { Answer, Msg, PlayerState } from '../types';
 import { card } from './index';
 
-const t = (en: string, pl: string) => ({ en, pl });
+import { t } from './text';
 const isAction = (id: string) => isType(card(id), 'action');
 const isTreasure = (id: string) => isType(card(id), 'treasure');
 

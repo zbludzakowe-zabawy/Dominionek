@@ -5,7 +5,7 @@ import type { CardDef } from '../card';
 import { isType, potionCost } from '../card';
 import { card } from './index';
 
-const t = (en: string, pl: string) => ({ en, pl });
+import { t } from './text';
 const isTreasure = (id: string) => isType(card(id), 'treasure');
 
 /** Eliksir – stały stos, gdy w Królestwie są karty z Eliksirem w koszcie. */
