@@ -57,6 +57,11 @@ describe('pokój online', () => {
     expect(parseRoomRef('Abcdefghijkmnopqrstu')).toEqual({ id: 'Abcdefghijkmnopqrstu' });
     expect(parseRoomRef('https://x/#room=Abcdefghijkmnopqrstu&db=https://inna.baza')).toEqual({ id: 'Abcdefghijkmnopqrstu' });
     expect(parseRoomRef('https://x/#room=krótki')).toBeNull();
+    // osobisty link gracza (przeniesienie gry na inne urządzenie)
+    const mine = roomLink('https://x.github.io/Dominionek/', 'Abcdefghijkmnopqrstu', 'Kq7mPx2RtYw9ZbcD');
+    expect(mine).toBe('https://x.github.io/Dominionek/#room=Abcdefghijkmnopqrstu&me=Kq7mPx2RtYw9ZbcD');
+    expect(parseRoomRef(mine)).toEqual({ id: 'Abcdefghijkmnopqrstu', me: 'Kq7mPx2RtYw9ZbcD' });
+    expect(parseRoomRef('https://x/#room=Abcdefghijkmnopqrstu&me=zły!')).toEqual({ id: 'Abcdefghijkmnopqrstu' });
   });
 
   it('puste tablice i liczbowe klucze z Firebase', () => {
