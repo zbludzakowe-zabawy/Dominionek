@@ -338,14 +338,17 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t('Hoard Key', 'Klucz do Skarbca'),
     text: t(
-      'Worth 1 coin for each differently named Treasure you have in play (counting this).',
-      'Wart 1 monetę za każdy inny rodzaj Skarbu, który masz w grze (licząc ten).',
+      'Worth 1 coin for each kind of Treasure played this turn (counting this).',
+      'Wart 1 monetę za każdy rodzaj zagranych w tej turze Skarbów (licząc ten).',
     ),
     types: ['treasure', 'victory'],
     cost: 5,
     vp: 1,
     *play(g, p) {
       g.turn.coins += new Set(p.play.filter(isTreasure)).size;
+    },
+    onTreasureWhileInPlay(g, _p, played, before) {
+      if (!before.includes(played)) g.turn.coins += 1;
     },
     ai: { value: 6, role: 'money' },
   },
@@ -354,13 +357,16 @@ export const HOARD: CardDef[] = [
     set: 'hoard',
     name: t("Dragon's Purse", 'Smocza Sakwa'),
     text: t(
-      'Worth 1 coin for each Treasure you have in play (counting this).',
-      'Warta 1 monetę za każdy Skarb, który masz w grze (licząc tę).',
+      'Worth 1 coin for each Treasure played this turn (counting this).',
+      'Warta 1 monetę za każdy Skarb zagrany w tej turze (licząc tę).',
     ),
     types: ['treasure'],
     cost: 7,
     *play(g, p) {
       g.turn.coins += p.play.filter(isTreasure).length;
+    },
+    onTreasureWhileInPlay(g) {
+      g.turn.coins += 1;
     },
     ai: { value: 7, role: 'money' },
   },

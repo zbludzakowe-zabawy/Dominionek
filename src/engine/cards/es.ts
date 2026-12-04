@@ -90,9 +90,12 @@ export const ES: Record<string, [name: string, text?: string]> = {
   lair: ['Cubil del Dragón', 'Vale 1 PV por cada 5 cartas de Tesoro que tengas (redondeando hacia abajo).'],
   hoardkey: [
     'Llave del Tesoro',
-    'Vale 1 moneda por cada Tesoro con nombre distinto que tengas en juego (incluida esta).',
+    'Vale 1 moneda por cada tipo de Tesoro jugado este turno (incluida esta).',
   ],
-  dragonpurse: ['Bolsa del Dragón', 'Vale 1 moneda por cada Tesoro que tengas en juego (incluida esta).'],
+  dragonpurse: [
+    'Bolsa del Dragón',
+    'Vale 1 moneda por cada Tesoro jugado este turno (incluida esta).',
+  ],
   goldsmith: [
     'Orfebre',
     'Gana un Oro. Puedes eliminar un Tesoro de tu mano. Si es un Ochavo, +1 Carta; si no, +1 {E}.',

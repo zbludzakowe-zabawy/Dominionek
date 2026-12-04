@@ -48,6 +48,8 @@ export interface CardDef {
   onBuy?: (g: Game, p: PlayerState) => void;
   /** Gdy karta jest w grze, a gracz kupuje kartę (raz na każdy egzemplarz w grze). */
   onBuyWhileInPlay?: (g: Game, p: PlayerState, bought: string) => void;
+  /** Gdy karta jest w grze, a gracz zagrywa później Skarb (raz na każdy egzemplarz w grze; `before` = karty w grze przed nim). */
+  onTreasureWhileInPlay?: (g: Game, p: PlayerState, played: string, before: string[]) => void;
   /** Reakcja chroniąca przed atakami, gdy karta jest na ręce. */
   blocksAttacks?: boolean;
   /** Reakcja z wyborem: gdy inny gracz zagrywa Atak, a karta jest na ręce. Zwraca true = atak cię nie dotyczy. */
