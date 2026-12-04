@@ -4,6 +4,7 @@ import type { SetId } from '../engine/card';
 import { randomSeed } from '../engine/rng';
 import { KINGDOM_SIZE, hasHoardCards, randomKingdom, rerollOne, rollHoardExtras } from '../engine/setup';
 import type { BotLevel, GameSetup, Lang } from '../engine/types';
+import { LANGS } from '../engine/types';
 import { tr } from '../i18n';
 import { CardFace, ConfirmButton, Cost, PileTile, useEscape } from './CardView';
 import { GameScreen } from './GameScreen';
@@ -191,10 +192,13 @@ export function App() {
   };
 
   const langToggle = (
-    <button className="lang-toggle" onClick={() => update({ lang: lang === 'en' ? 'pl' : 'en' })} aria-label={t('language')}>
-      <span className={lang === 'en' ? 'on' : ''}>EN</span>
-      <span className={lang === 'pl' ? 'on' : ''}>PL</span>
-    </button>
+    <div className="lang-toggle" role="group" aria-label={t('language')}>
+      {LANGS.map((l) => (
+        <button key={l} className={lang === l ? 'on' : ''} onClick={() => update({ lang: l })} aria-pressed={lang === l}>
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
 
   if (screen === 'game' && saved) {

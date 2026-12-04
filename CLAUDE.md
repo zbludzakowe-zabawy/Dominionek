@@ -8,7 +8,10 @@ Karciana gra fantasy o budowaniu talii (deck-builder), PWA na telefon. Rozmowy z
   grafika i nazwa gry są własne. Nie używać nazw kart identycznych z oryginałem (podobieństwo części nazwy jest w porządku)
   ani tekstów z oryginału czy z polskiego wydania. Pieniądze: Grosz (1), Srebro (2), Złoto (3)
   – EN: Penny, Silver, Gold. Punkty: Zagroda/Dwór/Cytadela (Homestead/Manor/Citadel), Urok (Hex, −1).
-- Język kart: EN z przełącznikiem PL (oba teksty w definicji karty).
+- Języki: EN / PL / ES (przełącznik EN·PL·ES; `LANGS` w `engine/types.ts`). Karty: EN i PL w definicji karty (`t(en, pl)`
+  z `cards/text.ts`), hiszpański w `cards/es.ts` (dokładany w `cards/index.ts`). Hiszpański **z Hiszpanii** (kastylijski,
+  nie latynoamerykański): Ochavo, Plata, Oro, Alquería, Señorío, Ciudadela, Maleficio; eliminar = spal, Reserva = Zasoby,
+  PV = PZ. Test `src/i18n.test.ts` pilnuje kompletności (nowa karta / nowy tekst = też ES).
 - **Rysunki kart**: każda karta ma rysunek kreską pasujący do nazwy (Latarnik = latarnia morska itd.),
   na spokojnym wzorzystym tle. Bez cukierkowych ikonek. Zanim zmienisz znaczący element graficzny
   (np. symbol pakietu), pokaż użytkownikowi podgląd do akceptacji.
@@ -120,7 +123,8 @@ Dalej w planie (kolejność jak w README → Plan):
     Na karcie „+N szmaragd” tego samego rozmiaru co „+N moneta”; w skarbie (duża moneta) bonus szmaragdów pod wartością karty.
   - Koszt z Eliksirem: komponent `Cost` (moneta + fioletowa buteleczka `Flask`); licznik Eliksirów
     na pasku fazy, gdy stos Eliksiru jest w grze.
-- `src/i18n.ts` – wszystkie teksty UI/podpowiedzi/dziennika EN+PL (`tr`, liczba mnoga PL).
+- `src/i18n.ts` – wszystkie teksty UI/podpowiedzi/dziennika EN+PL+ES (`tr`, liczba mnoga PL; ES jak EN). Banery PWA
+  w `index.html`: atrybuty `data-en`/`data-pl`/`data-es`.
 - Tłumaczenie przeglądarki wyłączone (`translate="no"`, `<meta name="google" content="notranslate">`, też w `main.tsx`
   dla podglądu): Google Tłumacz podmieniał teksty, React się wywracał (szary ekran, błąd „removeChild”), imiona
   graczy były „tłumaczone” („Do” → „Rób”). `ErrorBoundary.tsx` – zamiast szarego ekranu komunikat z treścią błędu

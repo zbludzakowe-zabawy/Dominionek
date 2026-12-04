@@ -3,7 +3,7 @@ import type { CardDef } from '../card';
 import { isType } from '../card';
 import { card } from './index';
 
-const t = (en: string, pl: string) => ({ en, pl });
+import { t } from './text';
 
 export const KEEP: CardDef[] = [
   // ---------- koszt 2 ----------
