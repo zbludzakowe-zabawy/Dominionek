@@ -293,6 +293,13 @@ export class Game {
       if (c.plus.emeralds) this.addVp(p, c.plus.emeralds);
     }
     if (c.play) yield* c.play(this, p);
+    if (isType(c, 'treasure')) {
+      // np. Klucz do Skarbca / Smocza Sakwa zagrane wcześniej liczą też Skarby zagrane po nich
+      const before = [...p.play];
+      const k = before.lastIndexOf(id);
+      if (k >= 0) before.splice(k, 1);
+      for (const o of before) card(o).onTreasureWhileInPlay?.(this, p, id, before);
+    }
   }
 
   // ---------- operacje na kartach ----------

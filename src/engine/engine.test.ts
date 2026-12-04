@@ -173,6 +173,17 @@ describe('silnik', () => {
     expect(g.turn.coins).toBe(coins + 3);
   });
 
+  it('Klucz do Skarbca i Smocza Sakwa liczą też Skarby zagrane po nich', () => {
+    const g = new Game(makeSetup(8, 2));
+    const p = g.players[g.turn.player];
+    p.play = [];
+    p.hand = ['hoardkey', 'copper', 'copper', 'dragonpurse'];
+    const coins = g.turn.coins;
+    // Klucz: 1; Grosz: 1 + 1 (nowy rodzaj); drugi Grosz: 1; Sakwa: 4 + 1 (nowy rodzaj dla Klucza)
+    for (const id of ['hoardkey', 'copper', 'copper', 'dragonpurse']) g.playFromHand(p, p.hand.indexOf(id)).next();
+    expect(g.turn.coins).toBe(coins + 1 + 2 + 1 + 5);
+  });
+
   it('Mapa Skarbu zagrywa pierwszy odkryty Skarb', () => {
     const g = new Game(makeSetup(9, 2));
     const p = g.players[g.turn.player];
