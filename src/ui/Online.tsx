@@ -156,6 +156,10 @@ export function OnlineRoom(props: {
           rematch: seat === 0 ? rematch : undefined,
           resigned: st.end,
           resign: () => void conn.resign(seat).catch(() => undefined),
+          seatLinks: Object.entries(st.seats)
+            .map(([i, s]) => ({ seat: Number(i), name: s.name, link: roomLink(pageBase(), room.id, s.cid) }))
+            .filter((x) => x.seat === seat || seat === 0)
+            .sort((a, b) => (a.seat === seat ? -1 : b.seat === seat ? 1 : a.seat - b.seat)),
         }}
       />
       {waiting && <RematchWait t={t} onClose={() => setHideWait(true)} />}
@@ -409,14 +413,14 @@ function Lobby(props: {
 }
 
 /** Dołączanie przez wklejony link (np. w aplikacji zainstalowanej na iPhonie, która nie otwiera linków). */
-export function JoinScreen(props: { lang: Lang; langToggle: React.ReactNode; onBack: () => void; onJoin: (id: string) => void }) {
+export function JoinScreen(props: { lang: Lang; langToggle: React.ReactNode; onBack: () => void; onJoin: (id: string, me?: string) => void }) {
   const t: T = (k, p) => tr(props.lang, k, p);
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const go = () => {
     const ref = parseRoomRef(text);
     if (!ref) return setErr(t('online.badLink'));
-    props.onJoin(ref.id);
+    props.onJoin(ref.id, ref.me);
   };
   return (
     <div className="screen">
@@ -443,9 +447,14 @@ export function JoinScreen(props: { lang: Lang; langToggle: React.ReactNode; onB
   );
 }
 
-/** Zapamiętany pokój dla linku – albo nowy wpis z losowym identyfikatorem urządzenia. */
-export function roomFor(rooms: MyRoom[], id: string, cid: string): MyRoom {
-  return rooms.find((r) => r.id === id) ?? { id, cid, seat: null, host: false, at: Date.now() };
+/**
+ * Zapamiętany pokój dla linku – albo nowy wpis z losowym identyfikatorem urządzenia.
+ * Osobisty link (`me`) przejmuje miejsce gracza o tym identyfikatorze – także zamiast własnego.
+ */
+export function roomFor(rooms: MyRoom[], id: string, cid: string, me?: string): MyRoom {
+  const known = rooms.find((r) => r.id === id);
+  if (me && known?.cid !== me) return { id, cid: me, seat: null, host: false, at: known?.at ?? Date.now(), act: known?.act, old: known?.old };
+  return known ?? { id, cid, seat: null, host: false, at: Date.now() };
 }
 
 /** Okienko dla graczy (nie gospodarza): gospodarz ustawia rewanż. */

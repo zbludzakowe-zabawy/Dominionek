@@ -791,3 +791,8 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 
 /* gra online poddana: kto poddał – nad „Wygrywasz walkowerem” */
 .sheet.end .resigned-by { margin: 0 0 4px; color: var(--muted); }
+
+/* „Graj na innym urządzeniu” – osobiste linki do miejsc przy stole */
+.seat-links .seat-link { margin: 10px 0 14px; }
+.seat-links .seat-link-name { font-weight: 600; margin-bottom: 4px; }
+.seat-links .link-box { margin-bottom: 8px; }

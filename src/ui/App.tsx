@@ -51,7 +51,7 @@ function roomFromHash(): MyRoom | null {
   } catch {
     /* trudno */
   }
-  return roomFor(loadRooms(), ref.id, randomId(16));
+  return roomFor(loadRooms(), ref.id, randomId(16), ref.me);
 }
 
 export function App() {
@@ -252,7 +252,7 @@ export function App() {
         lang={lang}
         langToggle={langToggle}
         onBack={() => setScreen('home')}
-        onJoin={(id) => openRoom(roomFor(loadRooms(), id, randomId(16)))}
+        onJoin={(id, me) => openRoom(roomFor(loadRooms(), id, randomId(16), me))}
       />
     );
   }

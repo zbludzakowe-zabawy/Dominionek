@@ -13,6 +13,10 @@ go deterministycznym silnikiem (`Game.replay`).
 - Boty liczy urządzenie gospodarza – ruszają się, gdy gospodarz ma otwartą grę.
 - Zielona kropka przy graczu = ma teraz otwartą grę. W tytule karty przeglądarki „●” = czeka na mój ruch.
 - Cofanie ruchów jest wyłączone (ruch od razu widzą inni).
+- **Gra na innym urządzeniu**: miejsce przy stole należy do losowego identyfikatora (`cid`) zapamiętanego na
+  urządzeniu. Menu gry → „Graj na innym urządzeniu” daje osobisty link `#room=<id>&me=<cid>` – kto go otworzy,
+  gra na tym miejscu (urządzenie przejmuje `cid`; stare urządzenie też dalej może grać). Gospodarz widzi tam linki
+  wszystkich graczy (np. gdy ktoś zgubił telefon). Bez zmian w bazie i regułach – `cid` i tak jest w `seats`.
 - **Rewanż** (ustawia tylko gospodarz): po końcu gry gospodarz stuka „Rewanż” → ekran jak „Gra online”, ale z graczami
   poprzedniej gry z imionami (✕ usuwa gracza na stałe, „+ Dodaj miejsce” = nowy gracz z tym samym linkiem albo bot),
   Królestwo podpowiedziane z poprzedniej gry. Pozostali w tym czasie widzą okienko „Czekaj…” z kubkiem herbaty

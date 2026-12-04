@@ -34,6 +34,8 @@ export interface OnlinePlay {
   resigned: number | null;
   /** „Koniec gry – poddaję się” (po potwierdzeniu): gra kończy się u wszystkich. */
   resign: () => void;
+  /** Osobiste linki do miejsc (moje; gospodarz – wszystkich ludzi): przeniesienie gry na inne urządzenie. */
+  seatLinks?: { seat: number; name: string; link: string }[];
 }
 
 /** Gracz „obecny”, jeśli jego aplikacja odezwała się w ciągu tylu ms. */
@@ -118,7 +120,7 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
   const [, setTick] = useState(0);
   const [sel, setSel] = useState<number[]>([]);
   const [detail, setDetail] = useState<Detail | null>(null);
-  const [panel, setPanel] = useState<'log' | 'menu' | 'deck' | null>(null);
+  const [panel, setPanel] = useState<'log' | 'menu' | 'deck' | 'move' | null>(null);
   const [ff, setFf] = useState(false); // przewijanie do tury gracza
   const [showEnd, setShowEnd] = useState(true);
   // okienko wyboru (odkryte karty / opcje) schowane na chwilę, żeby zobaczyć rękę i stół
@@ -957,6 +959,11 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
             <button className="btn" onClick={() => { persist(); onExit(); }}>
               {t('leaveGame')}
             </button>
+            {online?.seatLinks?.length ? (
+              <button className="btn" onClick={() => setPanel('move')}>
+                {t('online.moveDevice')}
+              </button>
+            ) : null}
             {online && !ended && (
               <ConfirmButton
                 className="btn danger"
@@ -986,6 +993,10 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
             </button>
           </div>
         </div>
+      )}
+
+      {panel === 'move' && online?.seatLinks && (
+        <SeatLinksSheet t={t} links={online.seatLinks} me={online.seat} onClose={() => setPanel(null)} />
       )}
 
       {scores && showEnd && (
@@ -1160,4 +1171,56 @@ function groupCards(ids: string[]): [string, number][] {
   const m = new Map<string, number>();
   for (const id of ids) m.set(id, (m.get(id) ?? 0) + 1);
   return [...m.entries()];
+}
+
+/** Osobiste linki do miejsc przy stole: otwarty na innym urządzeniu – gra tam toczy się dalej na tym miejscu. */
+function SeatLinksSheet(props: {
+  t: (k: string, p?: Record<string, string | number>) => string;
+  links: { seat: number; name: string; link: string }[];
+  me: number;
+  onClose: () => void;
+}) {
+  const { t, links, me } = props;
+  const [copied, setCopied] = useState<number | null>(null);
+  const copy = async (x: { seat: number; link: string }) => {
+    try {
+      await navigator.clipboard.writeText(x.link);
+      setCopied(x.seat);
+      setTimeout(() => setCopied((c) => (c === x.seat ? null : c)), 1500);
+    } catch {
+      /* zostaje pole z linkiem do zaznaczenia */
+    }
+  };
+  const share = (x: { name: string; link: string }) =>
+    navigator.share?.({ title: t('appName'), text: t('online.seatShareText', { name: x.name }), url: x.link }).catch(() => undefined);
+  return (
+    <div className="sheet-backdrop" onClick={props.onClose}>
+      <div className="sheet seat-links" onClick={(e) => e.stopPropagation()}>
+        <h2>{t('online.moveDevice')}</h2>
+        <p className="muted small">{t('online.moveInfo')}</p>
+        {links.map((x) => (
+          <div key={x.seat} className="seat-link">
+            <div className="seat-link-name">{x.seat === me ? t('online.myLink', { name: x.name }) : x.name}</div>
+            <input className="link-box" readOnly value={x.link} onFocus={(e) => e.target.select()} />
+            <div className="row-buttons">
+              <button className="btn" onClick={() => copy(x)}>
+                {copied === x.seat ? t('online.copied') : t('online.copy')}
+              </button>
+              {typeof navigator.share === 'function' && (
+                <button className="btn" onClick={() => share(x)}>
+                  {t('online.share')}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        {links.length > 1 && <p className="muted small">{t('online.moveHostInfo')}</p>}
+        <div className="sheet-actions">
+          <button className="btn ghost" onClick={props.onClose}>
+            {t('close')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }

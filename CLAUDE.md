@@ -34,7 +34,10 @@ Dalej w planie (kolejność jak w README → Plan):
    go zmienić w aplikacji). Sprawdzone na prawdziwej bazie 25.11 (środowisko chmurowe „Dominionek” ma dostęp do tego hosta).
    Rewanż ustawia tylko gospodarz (`RematchSlots` w `App.tsx`: gracze z imionami, ✕ usuwa na stałe, nowy gracz = ten sam
    link); reszta widzi „Czekaj…” z kubkiem (`prep`, `TeaCup` w `Icons.tsx`, wersja B2 zaakceptowana); nowy pokój od razu
-   z graczami na miejscach (bez nowych graczy – od razu ze `start`), stary dostaje `next`. Kasowanie: 14 dni bez
+   z graczami na miejscach (bez nowych graczy – od razu ze `start`), stary dostaje `next`.
+   Gra na innym urządzeniu (04.12): menu gry → „Graj na innym urządzeniu” (`SeatLinksSheet` w `GameScreen.tsx`) –
+   osobisty link `#room=<id>&me=<cid>` (`roomLink`/`parseRoomRef`, `roomFor(..., me)` przejmuje `cid`); gracz widzi
+   swój link, gospodarz – wszystkich ludzi. Bez zmian w bazie/regułach. Kasowanie: 14 dni bez
    aktywności (`act`), pokój z `next` po 2 dniach (`cleanupRooms` przy starcie aplikacji). Cotygodniowe sprzątanie
    całej bazy: `.github/workflows/cleanup-rooms.yml` + `scripts/cleanup-rooms.mjs` (klucz konta usługi w sekrecie
    `FIREBASE_SERVICE_ACCOUNT`; zmiana zasad kasowania = aplikacja, reguły i skrypt – test pilnuje zgodności).

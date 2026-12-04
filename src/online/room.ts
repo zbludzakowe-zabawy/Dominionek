@@ -77,20 +77,26 @@ export const validRoomId = (id: string) => /^[A-Za-z0-9]{20,40}$/.test(id);
 
 // ---------- link do pokoju ----------
 
-/** Link do pokoju: adres gry + #room=<id>. */
-export function roomLink(base: string, id: string): string {
-  return `${base.replace(/#.*$/, '')}#room=${id}`;
+export const validCid = (cid: string) => /^[A-Za-z0-9]{8,40}$/.test(cid);
+
+/**
+ * Link do pokoju: adres gry + #room=<id>. Z `cid` – osobisty link gracza (`&me=<cid>`): kto go otworzy,
+ * gra na miejscu tego gracza (przeniesienie gry na inne urządzenie; miejsce w bazie należy do `cid`).
+ */
+export function roomLink(base: string, id: string, cid?: string): string {
+  return `${base.replace(/#.*$/, '')}#room=${id}${cid ? `&me=${cid}` : ''}`;
 }
 
-/** Odczytuje id pokoju z linku, fragmentu „#room=…” albo samego identyfikatora. */
-export function parseRoomRef(text: string): { id: string } | null {
+/** Odczytuje id pokoju (i identyfikator gracza z osobistego linku) z linku, fragmentu „#room=…” albo samego identyfikatora. */
+export function parseRoomRef(text: string): { id: string; me?: string } | null {
   const s = text.trim();
   if (validRoomId(s)) return { id: s };
   const hash = s.includes('#') ? s.slice(s.indexOf('#') + 1) : s;
   const params = new URLSearchParams(hash);
   const id = params.get('room');
   if (!id || !validRoomId(id)) return null;
-  return { id };
+  const me = params.get('me');
+  return me && validCid(me) ? { id, me } : { id };
 }
 
 // ---------- odczyt danych pokoju ----------
