@@ -9,6 +9,8 @@ export interface Transport {
   remove(path: string): Promise<boolean>;
   /** Zapis bez warunku (tylko „obecność” graczy). */
   set(path: string, value: unknown): Promise<void>;
+  /** Jednorazowy odczyt poddrzewa (null = pusto albo brak dostępu). Błąd sieci = wyjątek. */
+  get(path: string): Promise<unknown>;
   /** Śledzi poddrzewo: cb dostaje całą jego aktualną zawartość po każdej zmianie. Zwraca funkcję kończącą. */
   listen(path: string, cb: (data: unknown) => void, onState: (s: LinkState) => void): () => void;
 }
@@ -77,6 +79,7 @@ export class MemoryStore {
         this.data = setAt(this.data, path, value);
         this.notify();
       },
+      get: async (path) => JSON.parse(JSON.stringify(getAt(this.data, path) ?? null)),
       listen: (path, cb, onState) => {
         const fire = () => cb(getAt(this.data, path));
         this.subs.add(fire);

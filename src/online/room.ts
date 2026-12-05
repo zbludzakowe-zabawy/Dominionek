@@ -16,6 +16,7 @@
 // aktywności, a pokój zastąpiony rewanżem albo z poddaną grą (end) już po OLD_TTL_DAYS dniach.
 // Stan gry = cfg + seats + moves; każde urządzenie odtwarza go silnikiem (Game.replay).
 // Odpowiedzi trzymamy jako tekst JSON, bo Firebase gubi puste tablice (np. {t:'cards', is: []}).
+import { Game } from '../engine/game';
 import type { Answer, BotLevel, GameSetup } from '../engine/types';
 import type { LinkState, Transport } from './transport';
 import { TransportError } from './transport';
@@ -161,6 +162,33 @@ export const seatOf = (st: RoomState, cid: string) => {
   const e = Object.entries(st.seats).find(([, s]) => s.cid === cid);
   return e ? Number(e[0]) : null;
 };
+
+/**
+ * Na kogo czeka gra w pokoju (nr miejsca) – ten gracz musi wejść do gry. Ruch bota = gospodarz (miejsce 0),
+ * bo boty liczy jego urządzenie. null = gra nie trwa (poczekalnia, koniec, poddana, rewanż) albo inna wersja kart.
+ */
+export function waitingSeat(st: RoomState, rev: number): number | null {
+  const cfg = st.cfg;
+  if (!cfg || cfg.v !== ROOM_V || cfg.rev !== rev || st.start == null || st.end != null || st.next) return null;
+  const setup = setupOf(st, ['Bot'], (i) => `P${i + 1}`);
+  if (!setup) return null;
+  try {
+    const d = Game.replay(setup, st.moves).pending;
+    if (!d) return null;
+    return setup.players[d.player]?.bot ? 0 : d.player;
+  } catch {
+    return null;
+  }
+}
+
+/** Odczytuje raz pokój i zwraca waitingSeat (null też przy błędzie sieci). */
+export async function fetchWaitingSeat(t: Transport, id: string, rev: number): Promise<number | null> {
+  try {
+    return waitingSeat(parseRoom(await t.get(`rooms/${id}`)), rev);
+  } catch {
+    return null;
+  }
+}
 
 // ---------- zakładanie i dołączanie ----------
 

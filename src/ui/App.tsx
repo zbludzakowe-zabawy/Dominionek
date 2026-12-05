@@ -24,7 +24,7 @@ import {
 } from './store';
 import { ONLINE_DB } from '../online/config';
 import { firebaseTransport } from '../online/firebase';
-import { ROOM_TTL_DAYS, ROOM_V, cleanupRooms, createRoom, forgetRoom, loadRooms, parseRoomRef, randomId, saveRoom, type MyRoom, type RoomCfg } from '../online/room';
+import { ROOM_TTL_DAYS, ROOM_V, cleanupRooms, fetchWaitingSeat, createRoom, forgetRoom, loadRooms, parseRoomRef, randomId, saveRoom, type MyRoom, type RoomCfg } from '../online/room';
 
 export { BOT_NAMES };
 const LEVELS: BotLevel[] = ['easy', 'medium', 'hard'];
@@ -62,6 +62,8 @@ export function App() {
   const [online, setOnline] = useState(false);
   const [creating, setCreating] = useState('');
   const [rooms, setRooms] = useState<MyRoom[]>(loadRooms);
+  /** Pokój → miejsce gracza, na którego czeka gra (do wyróżnienia na liście „Moje gry”). */
+  const [waiting, setWaiting] = useState<Record<string, number | null>>({});
   const [saved, setSaved] = useState<SavedGame | null>(loadGame);
   const [kingdom, setKingdom] = useState<string[]>([]);
   const [rulesBack, setRulesBack] = useState<Screen>('home');
@@ -86,6 +88,19 @@ export function App() {
     }, 3000);
     return () => window.clearTimeout(id);
   }, []);
+
+  // na ekranie startowym: na kogo czekają moje gry online (jednorazowy odczyt każdego pokoju)
+  const roomIds = rooms.map((r) => r.id).join(',');
+  useEffect(() => {
+    if (screen !== 'home' || !roomIds) return;
+    let live = true;
+    const tp = firebaseTransport(ONLINE_DB);
+    for (const id of roomIds.split(','))
+      fetchWaitingSeat(tp, id, CARDS_REV).then((seat) => live && setWaiting((w) => ({ ...w, [id]: seat })));
+    return () => {
+      live = false;
+    };
+  }, [screen, roomIds]);
 
   const startGame = (k: string[], withExtras: boolean) => {
     const setup: GameSetup = {
@@ -380,7 +395,16 @@ export function App() {
             {rooms.map((r) => (
               <div key={r.id} className="room-row">
                 <button className="btn" onClick={() => openRoom(r)}>
-                  <span>{r.names?.length ? r.names.join(', ') : t('online.title')}</span>
+                  <span>
+                    {r.names?.length
+                      ? r.names.map((n, i) => (
+                          <span key={i}>
+                            {i > 0 && ', '}
+                            {waiting[r.id] === i ? <b className="room-turn">{n}</b> : n}
+                          </span>
+                        ))
+                      : t('online.title')}
+                  </span>
                   <span className="muted small">{new Date(r.at).toLocaleDateString(lang)}</span>
                 </button>
                 <button
