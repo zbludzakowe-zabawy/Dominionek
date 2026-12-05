@@ -4,7 +4,7 @@ import { Game } from '../engine/game';
 import { Rng } from '../engine/rng';
 import { randomKingdom } from '../engine/setup';
 import { MemoryStore } from './transport';
-import { PREP_MS, RoomConn, allSeated, cleanupRooms, createRoom, expiredRooms, loadRooms, markRoomOver, saveRoom, seatOf, touchRoom, parseRoom, parseRoomRef, roomLink, rulesMissing, setupOf, type RoomCfg } from './room';
+import { PREP_MS, RoomConn, allSeated, cleanupRooms, createRoom, expiredRooms, fetchWaitingSeat, loadRooms, markRoomOver, saveRoom, seatOf, touchRoom, parseRoom, parseRoomRef, roomLink, rulesMissing, setupOf, type RoomCfg } from './room';
 import { reconcile } from './sync';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -94,6 +94,38 @@ describe('pokój online', () => {
     a.push([{ t: 'end' }]);
     await settle();
     expect(a.state.moves).toEqual([]);
+  });
+
+  it('lista „Moje gry”: na kogo czeka gra (ruch bota = gospodarz)', async () => {
+    const t = new MemoryStore().transport();
+    const id = await createRoom(t, cfg(11, [{ k: 'h' }, { k: 'b', level: 'easy' }, { k: 'h' }]), { name: 'Ania', cid: 'cA' });
+    const a = new RoomConn(t, id).open();
+    const b = new RoomConn(t, id).open();
+    await settle();
+    await b.join('Bartek', 'cB');
+    await settle();
+    expect(await fetchWaitingSeat(t, id, 3)).toBeNull(); // poczekalnia
+    await a.begin();
+    await settle();
+    const devs = [new Device(a, 0, true, new Rng(1)), new Device(b, 2, false, new Rng(2))];
+    const seen = new Set<number>();
+    for (let round = 0; round < 60; round++) {
+      devs.forEach((d) => d.sync());
+      const d = devs[0].game!.pending!;
+      const expected = devs[0].game!.players[d.player].bot ? 0 : d.player;
+      expect(await fetchWaitingSeat(t, id, 3)).toBe(expected);
+      seen.add(expected);
+      // ruch wykonuje tylko jedno urządzenie, żeby sprawdzić każdy stan po kolei
+      const dev = devs.find((x) => x.seat === expected)!;
+      dev.act(1);
+      await settle();
+    }
+    expect([...seen].sort()).toEqual([0, 2]);
+    expect(await fetchWaitingSeat(t, id, 4)).toBeNull(); // inna wersja kart
+    await b.resign(2);
+    await settle();
+    expect(await fetchWaitingSeat(t, id, 3)).toBeNull(); // gra poddana
+    expect(await fetchWaitingSeat(t, 'Nieistniejacypokoj12', 3)).toBeNull();
   });
 
   it('w poczekalni można zmienić imię, po starcie już nie', async () => {

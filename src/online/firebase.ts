@@ -44,6 +44,17 @@ export function firebaseTransport(db: string): Transport {
     async set(path, value) {
       check(await put(path, value));
     },
+    async get(path) {
+      let r: Response;
+      try {
+        r = await fetch(url(path));
+      } catch (e) {
+        throw new TransportError(String(e), 'network');
+      }
+      if (r.status === 401 || r.status === 403 || r.status === 404) return null;
+      check(r);
+      return r.json();
+    },
     listen(path, cb, onState) {
       let tree: unknown = null;
       let closed = false;

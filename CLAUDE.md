@@ -48,6 +48,9 @@ Dalej w planie (kolejność jak w README → Plan):
    i botów, okienko końca: „Gra została poddana przez gracza: X.” + „Wygrywasz walkowerem!” (wszyscy pozostali), punkty
    w chwili poddania, poddający na końcu listy bez miejsca. Pokój z `end` kasowany po 2 dniach bez aktywności
    (jak z `next`; aplikacja: `MyRoom.over`/`markRoomOver`, reguły, skrypt sprzątania). Wyniki – przycisk „Wyniki” na pasku fazy (też przy zwykłym końcu).
+   Lista „Moje gry” na ekranie startowym (05.12): przy wejściu na ekran każdy pokój jest raz odczytywany
+   (`Transport.get`, `fetchWaitingSeat`/`waitingSeat` w `room.ts` – odtworzenie gry) i imię gracza, na którego
+   czeka gra, jest złote i pogrubione (`.room-turn`); ruch bota = gospodarz (boty liczy jego urządzenie). Bez tekstów.
 3. (zrobione: widok „Symbole” stosów Królestwa – ewentualne poprawki ikon/opisów w `symbols.ts`.)
 4. Statystyki gier.
 
