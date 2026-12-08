@@ -158,7 +158,7 @@ export function OnlineRoom(props: {
           resign: () => void conn.resign(seat).catch(() => undefined),
           seatLinks: Object.entries(st.seats)
             .map(([i, s]) => ({ seat: Number(i), name: s.name, link: roomLink(pageBase(), room.id, s.cid) }))
-            .filter((x) => x.seat === seat || seat === 0)
+            .filter((x) => x.seat === seat || seat === 0 || x.seat === 0) // gospodarz: wszystkie; gracz: swój i gospodarza
             .sort((a, b) => (a.seat === seat ? -1 : b.seat === seat ? 1 : a.seat - b.seat)),
         }}
       />

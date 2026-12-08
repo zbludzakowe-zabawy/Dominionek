@@ -1200,7 +1200,7 @@ function SeatLinksSheet(props: {
         <p className="muted small">{t('online.moveInfo')}</p>
         {links.map((x) => (
           <div key={x.seat} className="seat-link">
-            <div className="seat-link-name">{x.seat === me ? t('online.myLink', { name: x.name }) : x.name}</div>
+            <div className="seat-link-name">{x.seat === me ? t('online.myLink', { name: x.name }) : x.seat === 0 ? t('online.hostLink', { name: x.name }) : x.name}</div>
             <input className="link-box" readOnly value={x.link} onFocus={(e) => e.target.select()} />
             <div className="row-buttons">
               <button className="btn" onClick={() => copy(x)}>
@@ -1214,7 +1214,7 @@ function SeatLinksSheet(props: {
             </div>
           </div>
         ))}
-        {links.length > 1 && <p className="muted small">{t('online.moveHostInfo')}</p>}
+        {links.length > 1 && <p className="muted small">{t(me === 0 ? 'online.moveHostInfo' : 'online.moveGuestInfo')}</p>}
         <div className="sheet-actions">
           <button className="btn ghost" onClick={props.onClose}>
             {t('close')}
