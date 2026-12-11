@@ -209,10 +209,22 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
   useEffect(() => {
     if (game.turn.player === HUMAN) myTurnStart.current = Date.now();
   }, [game.turn, game]);
+  // pytanie „Na pewno zakończyć turę?” (opcja w menu): faza zakupów, nic nie kupiono,
+  // a monet (zagranych + ze Skarbów jeszcze na ręce) jest więcej niż 1
+  const [askEnd, setAskEnd] = useState(0);
+  const unspentCoins = () => {
+    if (!d || d.kind !== 'buy' || game.turn.boughtSomething || game.turn.buys < 1) return 0;
+    const hand = game.players[HUMAN].hand;
+    return game.turn.coins + d.treasures.reduce((s, i) => s + (card(hand[i]).coins ?? 0), 0);
+  };
   const guardedEnd = () => {
     if (Date.now() - myTurnStart.current < 800) return;
-    submit({ t: 'end' });
+    const n = settings.confirmEnd !== false ? unspentCoins() : 0;
+    if (n > 1) setAskEnd(n);
+    else submit({ t: 'end' });
   };
+  useEffect(() => setAskEnd(0), [d]);
+  useEscape(askEnd > 0 && (() => setAskEnd(0)));
   useEffect(() => setPeek(false), [d]);
   const canUndo = !online && !!d && d.player === HUMAN && game.turn.player === HUMAN && game.undoable() > 0;
   const undo = () => {
@@ -799,6 +811,23 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
         </div>
       )}
 
+      {/* „Na pewno zakończyć turę?” – nic nie kupiono, a są monety */}
+      {askEnd > 0 && myDecision?.kind === 'buy' && (
+        <div className="sheet-backdrop" onClick={() => setAskEnd(0)}>
+          <div className="sheet" role="alertdialog" onClick={(e) => e.stopPropagation()}>
+            <p className="sheet-prompt">{t('confirmEnd.q', { n: askEnd })}</p>
+            <div className="sheet-actions">
+              <button className="btn" onClick={() => setAskEnd(0)}>
+                {t('confirmEnd.back')}
+              </button>
+              <button className="btn primary" onClick={() => { setAskEnd(0); submit({ t: 'end' }); }}>
+                {t('endTurn')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* tak/nie: karta, której dotyczy pytanie, i przyciski z opisem wyboru */}
       {myDecision?.kind === 'yesno' && !peek && (
         <div className="sheet-backdrop">
@@ -952,6 +981,10 @@ export function GameScreen({ saved, settings, onSettings, onRules, onExit, onNew
             <label className="check menu-check">
               <input type="checkbox" checked={settings.autoEnd} onChange={(e) => onSettings({ autoEnd: e.target.checked })} />
               <span>{t('autoEnd')}</span>
+            </label>
+            <label className="check menu-check">
+              <input type="checkbox" checked={settings.confirmEnd !== false} onChange={(e) => onSettings({ confirmEnd: e.target.checked })} />
+              <span>{t('confirmEnd')}</span>
             </label>
             <button className="btn" onClick={onRules}>
               {t('rules')}
