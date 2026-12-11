@@ -11,6 +11,8 @@ export interface Settings {
   speed: Speed;
   /** Automatycznie kończ turę, gdy gracz nie może już nic sensownego zrobić. */
   autoEnd: boolean;
+  /** Pytaj przed końcem tury, gdy nic nie kupiono, a są co najmniej 2 monety. Brak = włączone. */
+  confirmEnd?: boolean;
   /** Pasek fazy zwinięty do jednej linijki; null = automatycznie (zwinięty przy telefonie poziomo). */
   barCollapsed: boolean | null;
   /** Animacje (lot zdobytych kart, okienko z kartami z efektów). Brak = włączone. */
