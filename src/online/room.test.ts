@@ -97,6 +97,7 @@ describe('pokój online', () => {
   });
 
   it('lista „Moje gry”: na kogo czeka gra (ruch bota = gospodarz)', async () => {
+    const rev3 = (c: RoomCfg) => c.rev === 3;
     const t = new MemoryStore().transport();
     const id = await createRoom(t, cfg(11, [{ k: 'h' }, { k: 'b', level: 'easy' }, { k: 'h' }]), { name: 'Ania', cid: 'cA' });
     const a = new RoomConn(t, id).open();
@@ -104,7 +105,7 @@ describe('pokój online', () => {
     await settle();
     await b.join('Bartek', 'cB');
     await settle();
-    expect(await fetchWaitingSeat(t, id, 3)).toBeNull(); // poczekalnia
+    expect(await fetchWaitingSeat(t, id, rev3)).toBeNull(); // poczekalnia
     await a.begin();
     await settle();
     const devs = [new Device(a, 0, true, new Rng(1)), new Device(b, 2, false, new Rng(2))];
@@ -113,7 +114,7 @@ describe('pokój online', () => {
       devs.forEach((d) => d.sync());
       const d = devs[0].game!.pending!;
       const expected = devs[0].game!.players[d.player].bot ? 0 : d.player;
-      expect(await fetchWaitingSeat(t, id, 3)).toBe(expected);
+      expect(await fetchWaitingSeat(t, id, rev3)).toBe(expected);
       seen.add(expected);
       // ruch wykonuje tylko jedno urządzenie, żeby sprawdzić każdy stan po kolei
       const dev = devs.find((x) => x.seat === expected)!;
@@ -121,11 +122,11 @@ describe('pokój online', () => {
       await settle();
     }
     expect([...seen].sort()).toEqual([0, 2]);
-    expect(await fetchWaitingSeat(t, id, 4)).toBeNull(); // inna wersja kart
+    expect(await fetchWaitingSeat(t, id, (c) => c.rev === 4)).toBeNull(); // inna wersja kart
     await b.resign(2);
     await settle();
-    expect(await fetchWaitingSeat(t, id, 3)).toBeNull(); // gra poddana
-    expect(await fetchWaitingSeat(t, 'Nieistniejacypokoj12', 3)).toBeNull();
+    expect(await fetchWaitingSeat(t, id, rev3)).toBeNull(); // gra poddana
+    expect(await fetchWaitingSeat(t, 'Nieistniejacypokoj12', rev3)).toBeNull();
   });
 
   it('w poczekalni można zmienić imię, po starcie już nie', async () => {

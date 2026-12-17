@@ -165,11 +165,12 @@ export const seatOf = (st: RoomState, cid: string) => {
 
 /**
  * Na kogo czeka gra w pokoju (nr miejsca) – ten gracz musi wejść do gry. Ruch bota = gospodarz (miejsce 0),
- * bo boty liczy jego urządzenie. null = gra nie trwa (poczekalnia, koniec, poddana, rewanż) albo inna wersja kart.
+ * bo boty liczy jego urządzenie. null = gra nie trwa (poczekalnia, koniec, poddana, rewanż) albo karty pokoju
+ * działają już inaczej (`sameCards` – stary pokój z kartami, których działanie się nie zmieniło, liczy się dalej).
  */
-export function waitingSeat(st: RoomState, rev: number): number | null {
+export function waitingSeat(st: RoomState, sameCards: (cfg: RoomCfg) => boolean): number | null {
   const cfg = st.cfg;
-  if (!cfg || cfg.v !== ROOM_V || cfg.rev !== rev || st.start == null || st.end != null || st.next) return null;
+  if (!cfg || cfg.v !== ROOM_V || !sameCards(cfg) || st.start == null || st.end != null || st.next) return null;
   const setup = setupOf(st, ['Bot'], (i) => `P${i + 1}`);
   if (!setup) return null;
   try {
@@ -182,9 +183,9 @@ export function waitingSeat(st: RoomState, rev: number): number | null {
 }
 
 /** Odczytuje raz pokój i zwraca waitingSeat (null też przy błędzie sieci). */
-export async function fetchWaitingSeat(t: Transport, id: string, rev: number): Promise<number | null> {
+export async function fetchWaitingSeat(t: Transport, id: string, sameCards: (cfg: RoomCfg) => boolean): Promise<number | null> {
   try {
-    return waitingSeat(parseRoom(await t.get(`rooms/${id}`)), rev);
+    return waitingSeat(parseRoom(await t.get(`rooms/${id}`)), sameCards);
   } catch {
     return null;
   }

@@ -55,6 +55,18 @@ const CHANGED_IN: Record<number, string[]> = {
   7: ['mortar', 'crystal', 'vapors', 'alembic', 'cauldron', 'transmute', 'herbgarden', 'homunculus', 'golem', 'magnumopus'],
 };
 
+/**
+ * Czy partię zaczętą z wersją kart `rev` da się dalej grać w tej wersji aplikacji: żadna z jej kart
+ * nie zmieniła od tamtej pory działania (nowsza wersja niż nasza = nie, trzeba odświeżyć aplikację).
+ */
+export function cardsStillValid(cards: string[], rev: number): boolean {
+  if (rev > CARDS_REV) return false;
+  for (let r = rev + 1; r <= CARDS_REV; r++) {
+    if (cards.some((id) => CHANGED_IN[r]?.includes(id))) return false;
+  }
+  return true;
+}
+
 const SETTINGS_KEY = 'crownforge-settings';
 const SAVE_KEY = 'crownforge-save';
 
@@ -92,11 +104,7 @@ export function loadGame(): SavedGame | null {
     if (!raw) return null;
     const s = JSON.parse(raw) as SavedGame;
     if (s.v !== 2) return null;
-    const rev = s.hoardRev ?? 0;
-    for (let r = rev + 1; r <= CARDS_REV; r++) {
-      if (s.setup.kingdom.some((id) => CHANGED_IN[r]?.includes(id))) return null;
-    }
-    return s;
+    return cardsStillValid([...s.setup.kingdom, ...(s.setup.extras ?? [])], s.hoardRev ?? 0) ? s : null;
   } catch {
     return null;
   }
