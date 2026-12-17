@@ -287,7 +287,7 @@ export const TOWER: CardDef[] = [
       'Możesz spalić kartę z ręki i zdobyć kartę droższą maks. o 1.\n\nGdy ktoś zagrywa Atak: możesz pokazać tę kartę z ręki i odrzucić 1 kartę – atak cię nie dotyczy.',
     ),
     types: ['action', 'reaction'],
-    cost: 1,
+    cost: 0,
     potionCost: 1,
     plus: { cards: 1 },
     *play(g, p) {
