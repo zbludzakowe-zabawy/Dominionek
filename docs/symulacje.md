@@ -116,3 +116,21 @@ Smoczątko 64%, Smokowij 60%, Grota 57%, Mapa 54%.
 Szlifierz – warianty (03.12): tylko +1 szmaragd: vs ×1/×2/×3 69/65/60%, wybierany 21%, kontra Smoczątko 37%, Grota 32%,
 Smocza Mama 48%, Skrytka 34%; tylko +1 moneta: 56/46/34%, pojedynki 18–30%. Wybrany wariant: tylko +1 szmaragd.
 Czołówka wyboru po zmianie: Smokowij 74%, Smoczątko 70%, Grota 67%, Mapa 57%.
+
+## Wyniki: Wieża Alchemika (17.12)
+
+Karty z Eliksirem w koszcie mierzone planem `"elixir:1+X:k"` kontra same pieniądze (`vs`, 1500 gier). Sam Eliksir to martwa
+karta: „elixir:1” kontra same pieniądze 13% (zamiana jednego wczesnego Srebra na Grosz daje ok. 26%, na nic – 12%; w lustrzanym
+pojedynku botów każda strata pieniędzy bardzo kosztuje). Karta z Eliksirem musi ten koszt odrobić.
+
+Przed przeglądem: Alembik (5, +2 karty +1 akcja, palenie dowolnej karty) wybierany 99%, Trujące Opary (4) 88%; Warzelnik 23%;
+reszta kart z Eliksirem 20–36% (Golem, Retorta, Wielkie Dzieło) albo 0–3% (Krąg, Homunkulus, Ogród); Moździerz 18–28%, Kula 27–35%.
+
+Zmiany (17.12): Moździerz za 2; Kryształowa Kula – 5 kart, odrzuć 1, weź 1, resztę ułóż; Trujące Opary 2+E, +3 monety;
+Alembik 3+E, pali kartę Zwycięstwa → +E i +1 szmaragd; Kipiący Kocioł 2+E, +1 karta z Eliksirem na ręce; Krąg Transmutacji
+Akcja–Zwycięstwo (1 PZ), premia za typ spalonej karty; Ogród Ziół liczy też Eliksiry; Homunkulus 0+E, +1 karta, spal i zdobądź
+droższą maks. o 1; Golem +1 zakup; Wielkie Dzieło 5+E.
+
+Po zmianach (`vs` ×1/×2/×3): Kula 51/56/56, Opary 40/55/59, Alembik 40/50/53, Warzelnik 34/51/57, Golem 29/39/41,
+Wielkie Dzieło 31/35, Krąg 20/16/13, Homunkulus 17/11/7, Kocioł 11/8/6. Wybór przez trudnego bota: Warzelnik 58%, Kula 46%,
+Alembik 44%, Czeladnik 28%, Opary 27%, Wielkie Dzieło 18%, Golem 11%, reszta ≤ 6%.

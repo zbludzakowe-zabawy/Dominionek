@@ -24,7 +24,7 @@ Karciana gra fantasy o budowaniu talii (deck-builder), PWA na telefon. Rozmowy z
 |---|---|---|---|
 | `keep` | The Crossroads Keep | Twierdza na Rozstajach | gotowy, 25 kart |
 | `hoard` | Dragon's Hoard | Skarbiec Smoka | 19 kart (przegląd 03.12: szmaragdy, Smocza Grota, Smokowij) + Smocze Złoto (9→5 monet) i Pałac (11→10 PZ) |
-| `tower` | Alchemist's Tower | Wieża Alchemika | gotowy, 14 kart (po przeglądzie z 22.11) + Eliksir (skarb za 4, daje 1 Eliksir) |
+| `tower` | Alchemist's Tower | Wieża Alchemika | 14 kart (przegląd 17.12: Kula 5 kart, Alembik pali karty Zwycięstwa za szmaragd, Krąg Akcja–Zwycięstwo z premią za typ, Opary/Kocioł/Homunkulus/Alembik z Eliksirem w koszcie) + Eliksir (skarb za 4, daje 1 Eliksir) |
 | `court` | Court Whispers | Szepty Dworu | nowy (23.11), 16 kart: karty wielotypowe (Akcja–Zwycięstwo, Skarb–Reakcja, Skarb–Zwycięstwo), „wybierz jedno/dwa” |
 
 Dalej w planie (kolejność jak w README → Plan):
