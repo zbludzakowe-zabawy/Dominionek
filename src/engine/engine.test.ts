@@ -352,6 +352,9 @@ describe('silnik', () => {
     expect(run(['silver', 'lantern'], 'silver')).toMatchObject({ actions: 0, coins: 2, hand: 1 });
     expect(run(['silver', 'lantern'], 'lantern')).toMatchObject({ actions: 2, coins: 0, hand: 1 });
     expect(run(['silver', 'manor'], 'manor')).toMatchObject({ actions: 0, coins: 0, hand: 3 });
+    // Krąg to Akcja–Zwycięstwo za 1 PZ: spalony Krąg daje +2 akcje i +2 karty
+    expect(card('transmute').vp).toBe(1);
+    expect(run(['silver', 'transmute'], 'transmute')).toMatchObject({ actions: 2, coins: 0, hand: 3 });
   });
 
   it('Ogród Ziół: liczy Eliksiry i karty z Eliksirem w koszcie', () => {
@@ -422,7 +425,7 @@ describe('silnik', () => {
     expect(g.turn.coins).toBe(coins + 3);
   });
 
-  it('Kipiący Kocioł: +2 akcje, +1 moneta, +1 zakup; z Eliksirem w grze +1 karta', () => {
+  it('Kipiący Kocioł: +2 akcje, +1 moneta, +1 zakup; z Eliksirem na ręce +1 karta', () => {
     const g = new Game(makeSetup(14, 2));
     const p = g.players[g.turn.player];
     const t0 = { ...g.turn };
@@ -430,7 +433,8 @@ describe('silnik', () => {
     g.resolve(p, 'cauldron').next();
     expect([g.turn.actions - t0.actions, g.turn.coins - t0.coins, g.turn.buys - t0.buys]).toEqual([2, 1, 1]);
     expect(p.hand.length).toBe(hand);
-    p.play = ['elixir'];
+    p.play = ['elixir']; // Eliksir w grze się nie liczy
+    p.hand = ['elixir', 'copper'];
     hand = p.hand.length;
     g.resolve(p, 'cauldron').next();
     expect(p.hand.length).toBe(hand + 1);

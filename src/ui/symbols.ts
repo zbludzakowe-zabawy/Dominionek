@@ -78,7 +78,8 @@ export const EXTRA: Record<string, Sym[]> = {
   // Alembik: spal kartę Zwycięstwa → +Eliksir i +1 szmaragd
   alembic: [trash(), emerald(1), more],
   cauldron: [more],
-  transmute: [trash(), more],
+  // Krąg Transmutacji: Akcja–Zwycięstwo za 1 PZ
+  transmute: [trash(), vp(1), more],
   retort: [],
   herbgarden: [vp(), more],
   // Homunkulus: spal i zdobądź droższą o 1 + obrona przed atakiem

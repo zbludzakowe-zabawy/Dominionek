@@ -138,7 +138,7 @@ export const TOWER: CardDef[] = [
     types: ['action', 'attack'],
     cost: 2,
     potionCost: 1,
-    plus: { coins: 2 },
+    plus: { coins: 3 },
     *play(g, p) {
       yield* g.attack(p, function* (v) {
         const hasTreasure = v.hand.some(isTreasure);
@@ -210,13 +210,13 @@ export const TOWER: CardDef[] = [
     id: 'cauldron',
     set: 'tower',
     name: t('Bubbling Cauldron', 'Kipiący Kocioł'),
-    text: t('If you have an Elixir in play, +1 Card.', 'Jeśli masz w grze Eliksir: +1 karta.'),
+    text: t('If you have an Elixir in hand, +1 Card.', 'Jeśli masz na ręce Eliksir: +1 karta.'),
     types: ['action'],
     cost: 2,
     potionCost: 1,
     plus: { actions: 2, coins: 1, buys: 1 },
     *play(g, p) {
-      if (p.play.includes('elixir')) g.draw(p, 1);
+      if (p.hand.includes('elixir')) g.draw(p, 1);
     },
     ai: { value: 5, role: 'village' },
   },
@@ -227,12 +227,13 @@ export const TOWER: CardDef[] = [
     set: 'tower',
     name: t('Transmutation Circle', 'Krąg Transmutacji'),
     text: t(
-      'Trash a card from your hand. If it is an…\nAction: +2 Actions\nVictory card: +2 Cards\nTreasure: +2 coins',
-      'Spal kartę z ręki. Jeśli to:\nAkcja: +2 akcje\nKarta Zwycięstwa: +2 karty\nSkarb: +2 monety',
+      'Trash a card from your hand. If it is:\nAction: +2 Actions\nVictory: +2 Cards\nTreasure: +2 coins',
+      'Spal kartę z ręki. Jeśli to:\nAkcja: +2 akcje\nZwycięstwo: +2 karty\nSkarb: +2 monety',
     ),
-    types: ['action'],
+    types: ['action', 'victory'],
     cost: 0,
     potionCost: 1,
+    vp: 1,
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
         prompt: { k: 'prompt.trashN', p: { n: 1 } },

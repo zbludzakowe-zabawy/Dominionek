@@ -122,10 +122,10 @@ export const ES: Record<string, [name: string, text?: string]> = {
   quicksilver: ['Azogue', 'Si tienes un Elixir en juego, +2 monedas.'],
   vapors: ['Vapores Tóxicos', 'Cada uno de los demás jugadores elige: descartar un Tesoro o ganar un Maleficio.'],
   alembic: ['Alambique', 'Puedes eliminar una carta de Victoria de tu mano. Si lo haces, +{P} y +1 {E}.'],
-  cauldron: ['Caldero Burbujeante', 'Si tienes un Elixir en juego, +1 Carta.'],
+  cauldron: ['Caldero Burbujeante', 'Si tienes un Elixir en la mano, +1 Carta.'],
   transmute: [
     'Círculo de Transmutación',
-    'Elimina una carta de tu mano. Si es…\nAcción: +2 Acciones\nCarta de Victoria: +2 Cartas\nTesoro: +2 monedas',
+    'Elimina una carta de tu mano. Si es:\nAcción: +2 Acciones\nVictoria: +2 Cartas\nTesoro: +2 monedas',
   ],
   retort: ['Retorta'],
   herbgarden: [
