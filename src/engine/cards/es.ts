@@ -117,24 +117,24 @@ export const ES: Record<string, [name: string, text?: string]> = {
   mortar: ['Mortero', 'Puedes eliminar un Ochavo o un Maleficio de tu mano.'],
   crystal: [
     'Bola de Cristal',
-    'Mira las 3 primeras cartas de tu mazo. Pon una en tu mano y devuelve el resto.',
+    'Mira las 5 primeras cartas de tu mazo. Descarta una, pon una en tu mano y devuelve el resto en cualquier orden.',
   ],
   quicksilver: ['Azogue', 'Si tienes un Elixir en juego, +2 monedas.'],
   vapors: ['Vapores Tóxicos', 'Cada uno de los demás jugadores elige: descartar un Tesoro o ganar un Maleficio.'],
-  alembic: ['Alambique', 'Puedes eliminar una carta de tu mano. Si lo haces, +{P}.'],
+  alembic: ['Alambique', 'Puedes eliminar una carta de Victoria de tu mano. Si lo haces, +{P} y +1 {E}.'],
   cauldron: ['Caldero Burbujeante', 'Si tienes un Elixir en juego, +1 Carta.'],
   transmute: [
     'Círculo de Transmutación',
-    'Elimina una carta de tu mano. Gana una carta que cueste exactamente 2 monedas más que ella.',
+    'Elimina una carta de tu mano. Si es…\nAcción: +2 Acciones\nCarta de Victoria: +2 Cartas\nTesoro: +2 monedas',
   ],
   retort: ['Retorta'],
   herbgarden: [
     'Huerto de Hierbas',
-    'Vale 1 PV por cada 2 cartas con un Elixir en su coste que tengas (redondeando hacia abajo).',
+    'Vale 1 PV por cada 2 Elixires y cartas con un Elixir en su coste que tengas en total (redondeando hacia abajo).',
   ],
   homunculus: [
     'Homúnculo',
-    'Puedes devolver una carta de tu mano a la Reserva y ganar en tu mano una carta que cueste hasta lo mismo.\n\nCuando alguien juegue un Ataque: puedes mostrar esta carta y descartar una carta para que no te afecte.',
+    'Puedes eliminar una carta de tu mano y ganar una que cueste hasta 1 más.\n\nCuando alguien juegue un Ataque: puedes mostrar esta carta y descartar una carta para que no te afecte.',
   ],
   brewer: [
     'Destilador',

@@ -38,12 +38,12 @@ export interface SavedGame {
   plans: Record<number, Plan>;
   /**
    * Wersja działania kart, z którą zaczęto partię. Po zmianie działania kart stare partie z nimi
-   * nie odtworzą się poprawnie, więc ich nie wczytujemy. 1: przegląd Skarbca, 2: przegląd Wieży, 3: Homunkulus za 2.
+   * nie odtworzą się poprawnie, więc ich nie wczytujemy. 1: przegląd Skarbca, 2: przegląd Wieży, 3: Homunkulus za 2, 7: przegląd Wieży (17.12).
    */
   hoardRev?: number;
 }
 
-export const CARDS_REV = 6;
+export const CARDS_REV = 7;
 /** Karty, które zmieniły działanie w danej wersji. */
 const CHANGED_IN: Record<number, string[]> = {
   1: ['clerk', 'gildedscale', 'ancientcoin', 'altar', 'map', 'hoardkey'],
@@ -52,6 +52,7 @@ const CHANGED_IN: Record<number, string[]> = {
   4: ['weaver', 'siren', 'minstrel', 'inn', 'orchard'],
   5: ['hoardrat', 'moneychanger', 'gildedscale', 'altar', 'wyrmling', 'gemcutter', 'hoardkey', 'mint', 'goldsmith', 'elderdragon'],
   6: ['hoardkey', 'dragonpurse'],
+  7: ['mortar', 'crystal', 'vapors', 'alembic', 'cauldron', 'transmute', 'herbgarden', 'homunculus', 'golem', 'magnumopus'],
 };
 
 const SETTINGS_KEY = 'crownforge-settings';
