@@ -274,34 +274,93 @@ describe('silnik', () => {
     expect(p.discard).toEqual(expect.arrayContaining(['gold', 'homestead']));
   });
 
-  it('Homunkulus: wymiana karty z ręki na tańszą lub równą (na rękę)', () => {
-    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'inn', 'ranger', 'tinker', 'guard', 'lantern'], extras: [] });
+  it('Homunkulus: +1 karta, spala kartę i zdobywa droższą maksymalnie o 1', () => {
+    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'crystal', 'transmute', 'herbgarden', 'guard', 'lantern'], extras: [] });
     const p = g.players[0];
     p.hand = ['copper', 'silver', 'homestead'];
-    const silvers = g.supply.silver;
     const it = g.resolve(p, 'homunculus');
     const d1 = it.next().value as { kind: string };
     expect(d1.kind).toBe('cards');
+    expect(p.hand.length).toBe(4);
     const d2 = it.next({ t: 'cards', is: [p.hand.indexOf('silver')] }).value as { kind: string; allowed: string[] };
-    expect(g.supply.silver).toBe(silvers + 1);
+    expect(g.trash).toContain('silver');
     expect(d2.kind).toBe('pile');
-    expect(d2.allowed).toContain('silver');
+    expect(d2.allowed).toEqual(expect.arrayContaining(['silver', 'crystal', 'lantern']));
     expect(d2.allowed).not.toContain('gold');
     expect(d2.allowed).not.toContain('retort'); // Eliksir w koszcie – poza zasięgiem
-    expect(it.next({ t: 'pile', pile: 'inn' }).done).toBe(true);
-    expect(p.hand).toContain('inn');
+    expect(it.next({ t: 'pile', pile: 'crystal' }).done).toBe(true);
+    expect(p.discard).toContain('crystal');
     expect(p.hand).not.toContain('silver');
   });
 
-  it('Homunkulus: karta z Eliksirem w koszcie wymienia się też na kartę bez Eliksiru', () => {
-    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'inn', 'ranger', 'tinker', 'guard', 'lantern'], extras: [] });
+  it('Homunkulus: karta z Eliksirem w koszcie pozwala zdobyć kartę z Eliksirem', () => {
+    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'crystal', 'transmute', 'herbgarden', 'guard', 'lantern'], extras: [] });
     const p = g.players[0];
-    p.hand = ['golem', 'copper']; // Golem: 4 + Eliksir
+    p.hand = ['retort', 'copper']; // Retorta: 2 + Eliksir
     const it = g.resolve(p, 'homunculus');
     it.next();
-    const d = it.next({ t: 'cards', is: [p.hand.indexOf('golem')] }).value as { allowed: string[] };
-    expect(d.allowed).toEqual(expect.arrayContaining(['silver', 'inn', 'golem', 'retort', 'brewer', 'elixir']));
-    expect(d.allowed).not.toContain('alembic'); // 5 monet – za drogi
+    const d = it.next({ t: 'cards', is: [p.hand.indexOf('retort')] }).value as { allowed: string[] };
+    expect(d.allowed).toEqual(expect.arrayContaining(['silver', 'retort', 'brewer', 'homunculus']));
+    expect(d.allowed).not.toContain('golem'); // 4 + Eliksir – za drogi
+  });
+
+  it('Kryształowa Kula: 5 kart – jedna odrzucona, jedna na rękę, reszta w wybranej kolejności', () => {
+    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'crystal', 'transmute', 'herbgarden', 'guard', 'lantern'], extras: [] });
+    const p = g.players[0];
+    p.hand = [];
+    p.deck = ['copper', 'silver', 'gold', 'homestead', 'retort', 'manor'];
+    const it = g.resolve(p, 'crystal');
+    const d1 = it.next().value as { cards: string[] };
+    expect(d1.cards).toEqual(['copper', 'silver', 'gold', 'homestead', 'retort']);
+    const d2 = it.next({ t: 'cards', is: [3] }).value as { cards: string[] }; // odrzuć Zagrodę
+    expect(p.discard).toEqual(['homestead']);
+    const d3 = it.next({ t: 'cards', is: [d2.cards.indexOf('gold')] }).value as { cards: string[] };
+    expect(p.hand).toEqual(['gold']);
+    expect(d3.cards).toEqual(['copper', 'silver', 'retort']);
+    const d4 = it.next({ t: 'cards', is: [0] }).value as { cards: string[] }; // Grosz na wierzchu
+    expect(d4.cards).toEqual(['silver', 'retort']);
+    expect(it.next({ t: 'cards', is: [0] }).done).toBe(true); // potem Srebro, Retorta pod nimi
+    expect(p.deck).toEqual(['copper', 'silver', 'retort', 'manor']);
+  });
+
+  it('Alembik: spala kartę Zwycięstwa → +1 Eliksir i +1 szmaragd', () => {
+    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'crystal', 'transmute', 'herbgarden', 'guard', 'lantern'], extras: [] });
+    const p = g.players[0];
+    p.hand = ['copper', 'homestead'];
+    p.deck = ['silver', 'silver', 'copper'];
+    const it = g.resolve(p, 'alembic');
+    const d = it.next().value as { allowed: number[]; cards: string[] };
+    expect(d.allowed.map((i) => d.cards[i])).toEqual(['homestead']);
+    expect(it.next({ t: 'cards', is: [d.allowed[0]] }).done).toBe(true);
+    expect(g.turn.potions).toBe(1);
+    expect(p.vpTokens).toBe(1);
+    expect(g.trash).toContain('homestead');
+  });
+
+  it('Krąg Transmutacji: premia zależna od typu spalonej karty', () => {
+    const g = new Game({ ...makeSetup(16, 2), kingdom: ['homunculus', 'brewer', 'retort', 'alembic', 'golem', 'crystal', 'transmute', 'herbgarden', 'guard', 'lantern'], extras: [] });
+    const p = g.players[0];
+    const run = (hand: string[], id: string) => {
+      p.hand = hand;
+      p.deck = ['copper', 'copper', 'copper'];
+      const t0 = { ...g.turn };
+      const it = g.resolve(p, 'transmute');
+      const d = it.next();
+      if (!d.done) it.next({ t: 'cards', is: [p.hand.indexOf(id)] });
+      return { actions: g.turn.actions - t0.actions, coins: g.turn.coins - t0.coins, hand: p.hand.length };
+    };
+    expect(run(['silver', 'lantern'], 'silver')).toMatchObject({ actions: 0, coins: 2, hand: 1 });
+    expect(run(['silver', 'lantern'], 'lantern')).toMatchObject({ actions: 2, coins: 0, hand: 1 });
+    expect(run(['silver', 'manor'], 'manor')).toMatchObject({ actions: 0, coins: 0, hand: 3 });
+    // Krąg to Akcja–Zwycięstwo za 1 PZ: spalony Krąg daje +2 akcje i +2 karty
+    expect(card('transmute').vp).toBe(1);
+    expect(run(['silver', 'transmute'], 'transmute')).toMatchObject({ actions: 2, coins: 0, hand: 3 });
+  });
+
+  it('Ogród Ziół: liczy Eliksiry i karty z Eliksirem w koszcie', () => {
+    const vp = card('herbgarden').vpFn!(['elixir', 'retort', 'herbgarden', 'copper', 'silver']);
+    expect(vp).toBe(1);
+    expect(card('herbgarden').vpFn!(['elixir', 'retort', 'herbgarden', 'golem'])).toBe(2);
   });
 
   it('Homunkulus na ręce chroni przed atakiem za odrzucenie karty', () => {
@@ -366,7 +425,7 @@ describe('silnik', () => {
     expect(g.turn.coins).toBe(coins + 3);
   });
 
-  it('Kipiący Kocioł: +2 akcje, +1 moneta, +1 zakup; z Eliksirem w grze +1 karta', () => {
+  it('Kipiący Kocioł: +2 akcje, +1 moneta, +1 zakup; z Eliksirem na ręce +1 karta', () => {
     const g = new Game(makeSetup(14, 2));
     const p = g.players[g.turn.player];
     const t0 = { ...g.turn };
@@ -374,7 +433,8 @@ describe('silnik', () => {
     g.resolve(p, 'cauldron').next();
     expect([g.turn.actions - t0.actions, g.turn.coins - t0.coins, g.turn.buys - t0.buys]).toEqual([2, 1, 1]);
     expect(p.hand.length).toBe(hand);
-    p.play = ['elixir'];
+    p.play = ['elixir']; // Eliksir w grze się nie liczy
+    p.hand = ['elixir', 'copper'];
     hand = p.hand.length;
     g.resolve(p, 'cauldron').next();
     expect(p.hand.length).toBe(hand + 1);

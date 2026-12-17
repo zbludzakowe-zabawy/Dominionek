@@ -72,18 +72,20 @@ export const EXTRA: Record<string, Sym[]> = {
   // Wieża Alchemika
   apprentice: [more],
   mortar: [trash()],
-  crystal: [more],
+  crystal: [discard(), more],
   quicksilver: [more],
   vapors: [more],
-  alembic: [trash(), more],
+  // Alembik: spal kartę Zwycięstwa → +Eliksir i +1 szmaragd
+  alembic: [trash(), emerald(1), more],
   cauldron: [more],
-  transmute: [trash(), more],
+  // Krąg Transmutacji: Akcja–Zwycięstwo za 1 PZ
+  transmute: [trash(), vp(1), more],
   retort: [],
   herbgarden: [vp(), more],
-  // Homunkulus: wymiana karty + obrona przed atakiem
-  homunculus: [more],
+  // Homunkulus: spal i zdobądź droższą o 1 + obrona przed atakiem
+  homunculus: [trash(), more],
   golem: [],
-  // Wielkie Dzieło: Skarb za 3 (moneta z definicji) + zdobywa Złoto i Zagrodę
+  // Wielkie Dzieło (5 + Eliksir): Skarb za 3 (moneta z definicji) + zdobywa Złoto i Zagrodę
   magnumopus: [more],
   // Warzelnik: bonusy z definicji + odłożenie na talię na koniec tury
   brewer: [more],

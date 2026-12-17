@@ -50,7 +50,7 @@ export const TOWER: CardDef[] = [
     name: t('Mortar and Pestle', 'Moździerz'),
     text: t('You may trash a Penny or a Hex from your hand.', 'Możesz spalić z ręki Grosz albo Urok.'),
     types: ['action'],
-    cost: 3,
+    cost: 2,
     plus: { cards: 1, actions: 1 },
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
@@ -70,26 +70,49 @@ export const TOWER: CardDef[] = [
     set: 'tower',
     name: t('Crystal Ball', 'Kryształowa Kula'),
     text: t(
-      'Look at the top 3 cards of your deck. Put one into your hand and the rest back.',
-      'Obejrzyj 3 wierzchnie karty talii. Jedną weź na rękę, resztę odłóż z powrotem.',
+      'Look at the top 5 cards of your deck. Discard one, put one into your hand and the rest back in any order.',
+      'Obejrzyj 5 wierzchnich kart talii. Jedną odrzuć, jedną weź na rękę, resztę odłóż w dowolnej kolejności.',
     ),
     types: ['action'],
     cost: 3,
     plus: { actions: 1 },
     *play(g, p) {
-      const top = g.takeTop(p, 3);
+      const top = g.takeTop(p, 5);
       if (!top.length) return;
-      const is = yield* g.chooseFromList(p, top, {
-        prompt: { k: 'prompt.takeOne' },
+      if (top.length >= 2) {
+        const [d] = yield* g.chooseFromList(p, top, {
+          prompt: { k: 'prompt.crystalDiscard' },
+          min: 1,
+          max: 1,
+          purpose: 'discard',
+          source: 'crystal',
+        });
+        g.discardCards(p, top.splice(d, 1));
+      }
+      const [k] = yield* g.chooseFromList(p, top, {
+        prompt: { k: 'prompt.crystalTake' },
         min: 1,
         max: 1,
         purpose: 'take',
         source: 'crystal',
       });
-      g.addToHand(p, top.filter((_, i) => is.includes(i)));
-      p.deck.unshift(...top.filter((_, i) => !is.includes(i)));
+      g.addToHand(p, top.splice(k, 1));
+      // reszta na talię: pierwsza wybrana leży na wierzchu, następne pod nią
+      const back: string[] = [];
+      while (top.length > 1 && new Set(top).size > 1) {
+        const [i] = yield* g.chooseFromList(p, top, {
+          prompt: { k: 'prompt.crystalOrder', p: { n: back.length + 1 } },
+          min: 1,
+          max: 1,
+          purpose: 'take',
+          source: 'crystal',
+        });
+        back.push(...top.splice(i, 1));
+      }
+      back.push(...top);
+      p.deck.unshift(...back);
     },
-    ai: { value: 4, role: 'cantrip' },
+    ai: { value: 5, role: 'cantrip' },
   },
   {
     id: 'quicksilver',
@@ -113,8 +136,9 @@ export const TOWER: CardDef[] = [
       'Przeciwnicy wybierają: odrzucają Skarb albo zdobywają Urok.',
     ),
     types: ['action', 'attack'],
-    cost: 4,
-    plus: { coins: 2 },
+    cost: 2,
+    potionCost: 1,
+    plus: { coins: 3 },
     *play(g, p) {
       yield* g.attack(p, function* (v) {
         const hasTreasure = v.hand.some(isTreasure);
@@ -155,36 +179,44 @@ export const TOWER: CardDef[] = [
     set: 'tower',
     name: t('Alembic', 'Alembik'),
     text: t(
-      'You may trash a card from your hand. If you do, +{P}.',
-      'Możesz spalić kartę z ręki. Jeśli to zrobisz: +{P}.',
+      'You may trash a Victory card from your hand. If you do, +{P} and +1 {E}.',
+      'Możesz spalić z ręki kartę Zwycięstwa. Jeśli to zrobisz: +{P} i +1 {E}.',
     ),
     types: ['action'],
-    cost: 5,
+    cost: 3,
+    potionCost: 1,
     plus: { cards: 2, actions: 1 },
     *play(g, p) {
+      const isVictory = (id: string) => isType(card(id), 'victory');
+      // bot: Zagroda zawsze (1 PZ zamienia się na szmaragd, talia chudnie)
+      const home = p.hand.indexOf('homestead');
       const is = yield* g.chooseFromHand(p, {
-        prompt: { k: 'prompt.trashUpTo', p: { n: 1 } },
+        prompt: { k: 'prompt.alembic' },
         min: 0,
         max: 1,
+        filter: isVictory,
         purpose: 'trash',
         source: 'alembic',
+        hint: home >= 0 ? { t: 'cards', is: [home] } : undefined,
       });
       if (!is.length) return;
       g.trashCards(p, g.takeFromHand(p, is));
       g.turn.potions += 1;
+      g.addVp(p, 1);
     },
-    ai: { value: 6, role: 'trash' },
+    ai: { value: 7, role: 'cantrip' },
   },
   {
     id: 'cauldron',
     set: 'tower',
     name: t('Bubbling Cauldron', 'Kipiący Kocioł'),
-    text: t('If you have an Elixir in play, +1 Card.', 'Jeśli masz w grze Eliksir: +1 karta.'),
+    text: t('If you have an Elixir in hand, +1 Card.', 'Jeśli masz na ręce Eliksir: +1 karta.'),
     types: ['action'],
-    cost: 5,
+    cost: 2,
+    potionCost: 1,
     plus: { actions: 2, coins: 1, buys: 1 },
     *play(g, p) {
-      if (p.play.includes('elixir')) g.draw(p, 1);
+      if (p.hand.includes('elixir')) g.draw(p, 1);
     },
     ai: { value: 5, role: 'village' },
   },
@@ -195,12 +227,13 @@ export const TOWER: CardDef[] = [
     set: 'tower',
     name: t('Transmutation Circle', 'Krąg Transmutacji'),
     text: t(
-      'Trash a card from your hand. Gain a card costing exactly 2 coins more than it.',
-      'Spal kartę z ręki. Zdobądź kartę kosztującą dokładnie 2 monety więcej.',
+      'Trash a card from your hand. If it is:\nAction: +2 Actions\nVictory: +2 Cards\nTreasure: +2 coins',
+      'Spal kartę z ręki. Jeśli to:\nAkcja: +2 akcje\nZwycięstwo: +2 karty\nSkarb: +2 monety',
     ),
-    types: ['action'],
+    types: ['action', 'victory'],
     cost: 0,
     potionCost: 1,
+    vp: 1,
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
         prompt: { k: 'prompt.trashN', p: { n: 1 } },
@@ -212,15 +245,11 @@ export const TOWER: CardDef[] = [
       if (!is.length) return;
       const [id] = g.takeFromHand(p, is);
       g.trashCards(p, [id]);
-      const target = card(id).cost + 2;
-      const pile = yield* g.choosePile(p, {
-        prompt: { k: 'prompt.gainExactly', p: { n: target } },
-        maxCost: target,
-        maxPotion: potionCost(card(id)),
-        filter: (x) => card(x).cost === target,
-        source: 'transmute',
-      });
-      if (pile) g.gain(p, pile);
+      const c = card(id);
+      // karta wielotypowa daje premię za każdy swój typ
+      if (isType(c, 'action')) g.turn.actions += 2;
+      if (isType(c, 'victory')) g.draw(p, 2);
+      if (isType(c, 'treasure')) g.turn.coins += 2;
     },
     ai: { value: 4, role: 'trash' },
   },
@@ -240,13 +269,13 @@ export const TOWER: CardDef[] = [
     set: 'tower',
     name: t('Herb Garden', 'Ogród Ziół'),
     text: t(
-      'Worth 1 VP for every 2 cards with an Elixir in their cost you have (round down).',
-      'Wart 1 PZ za każde 2 karty z Eliksirem w koszcie w twojej talii (zaokrąglając w dół).',
+      'Worth 1 VP for every 2 Elixirs and cards with an Elixir in their cost you have, in total (round down).',
+      'Wart 1 PZ za każde 2 Eliksiry i karty z Eliksirem w koszcie w twojej talii, łącznie (zaokrąglając w dół).',
     ),
     types: ['victory'],
     cost: 2,
     potionCost: 1,
-    vpFn: (cards) => Math.floor(cards.filter((id) => potionCost(card(id)) > 0).length / 2),
+    vpFn: (cards) => Math.floor(cards.filter((id) => id === 'elixir' || potionCost(card(id)) > 0).length / 2),
     ai: { value: 0, role: 'victory' },
   },
   {
@@ -254,15 +283,16 @@ export const TOWER: CardDef[] = [
     set: 'tower',
     name: t('Homunculus', 'Homunkulus'),
     text: t(
-      'You may return a card from your hand to the Supply and gain a card costing up to the same into your hand.\n\nWhen someone plays an Attack: you may reveal this and discard a card to be unaffected.',
-      'Możesz oddać kartę z ręki do zasobów i zdobyć na rękę kartę kosztującą tyle samo lub mniej.\n\nGdy ktoś zagrywa Atak: możesz pokazać tę kartę z ręki i odrzucić 1 kartę – atak cię nie dotyczy.',
+      'You may trash a card from your hand and gain a card costing up to 1 more.\n\nWhen someone plays an Attack: you may reveal this and discard a card to be unaffected.',
+      'Możesz spalić kartę z ręki i zdobyć kartę droższą maks. o 1.\n\nGdy ktoś zagrywa Atak: możesz pokazać tę kartę z ręki i odrzucić 1 kartę – atak cię nie dotyczy.',
     ),
     types: ['action', 'reaction'],
-    cost: 2,
+    cost: 0,
     potionCost: 1,
+    plus: { cards: 1 },
     *play(g, p) {
       const is = yield* g.chooseFromHand(p, {
-        prompt: { k: 'prompt.exchange' },
+        prompt: { k: 'prompt.homunculus' },
         min: 0,
         max: 1,
         purpose: 'trash',
@@ -270,16 +300,15 @@ export const TOWER: CardDef[] = [
       });
       if (!is.length) return;
       const [id] = g.takeFromHand(p, is);
-      g.supply[id] = (g.supply[id] ?? 0) + 1;
-      g.logMsg(p.id, 'log.returnToSupply', { card: '@' + id });
+      g.trashCards(p, [id]);
       const c = card(id);
       const pick = yield* g.choosePile(p, {
-        prompt: { k: 'prompt.gainToHandUpTo', p: { n: c.cost } },
-        maxCost: c.cost,
+        prompt: { k: 'prompt.gainUpTo', p: { n: c.cost + 1 } },
+        maxCost: c.cost + 1,
         maxPotion: potionCost(c),
         source: 'homunculus',
       });
-      if (pick) g.gain(p, pick, 'hand');
+      if (pick) g.gain(p, pick);
     },
     *onAttack(g, v) {
       if (!(yield* g.yesNo(v, { k: 'prompt.homunculusReact' }, 'homunculus', true, {
@@ -335,7 +364,7 @@ export const TOWER: CardDef[] = [
     types: ['action'],
     cost: 4,
     potionCost: 1,
-    plus: { cards: 3, actions: 1 },
+    plus: { cards: 3, actions: 1, buys: 1 },
     ai: { value: 8, role: 'cantrip' },
   },
   {
@@ -344,7 +373,7 @@ export const TOWER: CardDef[] = [
     name: t('Magnum Opus', 'Wielkie Dzieło'),
     text: t('Gain a Gold and a Homestead.', 'Zdobądź Złoto i Zagrodę.'),
     types: ['treasure'],
-    cost: 6,
+    cost: 5,
     potionCost: 1,
     coins: 3,
     *play(g, p) {

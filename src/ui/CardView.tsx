@@ -138,6 +138,9 @@ interface FaceProps {
   badge?: React.ReactNode;
 }
 
+/** Długość tekstu karty do doboru wielkości czcionki: pojedyncza nowa linijka liczy się jak 30 znaków. */
+const textLen = (text: string) => text.length + (text.replace(/\n\n/g, '').split('\n').length - 1) * 30;
+
 export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, badge }: FaceProps) {
   const c = card(id);
   const press = usePress(onTap, onLong, onDouble);
@@ -205,7 +208,7 @@ export function CardFace({ id, lang, className = '', onTap, onLong, onDouble, ba
           <div className={'c-big vp' + (c.vp < 0 ? ' neg' : '')}>{c.vp > 0 ? c.vp : c.vp}<small>{tr(lang, 'vp')}</small></div>
         )}
         {text && (
-          <div className={'c-text' + (text.length > 150 ? ' long xlong' : text.length > 90 ? ' long' : '')}>
+          <div className={'c-text' + (textLen(text) > 150 ? ' long xlong' : textLen(text) > 90 ? ' long' : '')}>
             {/* akapity oddzielone pustą linią – np. działanie karty i jej reakcja (kreska między nimi) */}
             {text.split('\n\n').map((part, i) => (
               <div key={i} className={i > 0 ? 'c-part sep' : 'c-part'}>
