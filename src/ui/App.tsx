@@ -21,6 +21,7 @@ import {
   type SavedGame,
   type Settings,
   CARDS_REV,
+  cardsStillValid,
 } from './store';
 import { ONLINE_DB } from '../online/config';
 import { firebaseTransport } from '../online/firebase';
@@ -96,7 +97,7 @@ export function App() {
     let live = true;
     const tp = firebaseTransport(ONLINE_DB);
     for (const id of roomIds.split(','))
-      fetchWaitingSeat(tp, id, CARDS_REV).then((seat) => live && setWaiting((w) => ({ ...w, [id]: seat })));
+      fetchWaitingSeat(tp, id, (c) => cardsStillValid([...c.kingdom, ...(c.extras ?? [])], c.rev)).then((seat) => live && setWaiting((w) => ({ ...w, [id]: seat })));
     return () => {
       live = false;
     };
